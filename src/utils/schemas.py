@@ -44,6 +44,7 @@ class ViolationEvent(BaseModel):
     bbox: BoundingBox
     frame_number: int
     processing_latency_ms: Optional[float] = None
+    evidence_image_url: Optional[str] = None  # URL of saved evidence screenshot
 
     def to_kafka_dict(self) -> dict:
         """Serialize for Kafka producer."""
@@ -60,6 +61,7 @@ class ViolationEvent(BaseModel):
             "bbox_y2": int(self.bbox.y2),
             "frame_number": self.frame_number,
             "processing_latency_ms": self.processing_latency_ms,
+            "evidence_image_url": self.evidence_image_url,
         }
 
 

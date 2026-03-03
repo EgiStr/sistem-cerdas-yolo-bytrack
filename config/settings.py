@@ -115,6 +115,25 @@ class Settings(BaseSettings):
     spark_driver_memory: str = Field(default="2g")
     spark_checkpoint_dir: str = Field(default="/tmp/sentinel-checkpoints")
 
+    # --- Evidence Capture ---
+    evidence_save_path: str = Field(
+        default="evidence",
+        description="Directory to save violation evidence screenshots (relative or absolute path)"
+    )
+    evidence_base_url: str = Field(
+        default="http://localhost:8080/evidence",
+        description="Base HTTP URL prefix used to build evidence_image_url stored in DB. "
+                    "Set to your file server / object storage bucket URL."
+    )
+    evidence_save_enabled: bool = Field(
+        default=True,
+        description="Whether to save evidence screenshots on violation events"
+    )
+    evidence_jpeg_quality: int = Field(
+        default=85, ge=1, le=100,
+        description="JPEG compression quality for saved evidence images (1-100)"
+    )
+
     # --- Grafana ---
     grafana_url: str = Field(default="http://localhost:3000")
 

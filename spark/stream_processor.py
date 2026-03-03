@@ -70,6 +70,7 @@ EVENT_SCHEMA = StructType([
     StructField("bbox_y2", IntegerType(), True),
     StructField("frame_number", IntegerType(), True),
     StructField("processing_latency_ms", FloatType(), True),
+    StructField("evidence_image_url", StringType(), True),
 ])
 
 
@@ -281,6 +282,7 @@ def write_to_postgres(batch_df: DataFrame, batch_id: int):
             batch_df["year"],
             batch_df["time_period"],
             batch_df["event_timestamp"].alias("created_at"),
+            batch_df["evidence_image_url"],
         )
     )
 

@@ -24,6 +24,7 @@ from src.detector.tracker import ObjectTracker
 from src.detector.violation import ViolationDetector
 from src.streaming.producer import ViolationProducer
 from src.pipeline.debug_display import DebugDisplay
+from src.pipeline.evidence import EvidenceCapture
 from src.evaluation.mot_exporter import MOTExporter
 
 
@@ -47,6 +48,7 @@ class SentinelPipeline:
         frame_stride: int | None = None,
         debug_mode: str | None = None,
         export_mot: str | None = None,
+        save_evidence: bool = True,
     ):
         self.video_source = video_source or settings.video_source
         self.enable_kafka = enable_kafka
@@ -83,6 +85,9 @@ class SentinelPipeline:
         else:
             self.producer = None
             logger.warning("Kafka disabled - violations will only be logged")
+
+        # Evidence capture (saves screenshot on confirmed violation)
+        self.evidence_capture = EvidenceCapture(enabled=save_evidence)
 
         # Annotators for visualization
         self.box_annotator = sv.BoxAnnotator(thickness=2)
@@ -444,10 +449,18 @@ class SentinelPipeline:
                 # Step 4: Send to Kafka
                 if violations:
                     self._total_violations += len(violations)
+                    processing_latency = (time.time() - frame_start) * 1000
+                    for v in violations:
+                        v.processing_latency_ms = processing_latency
+                        # Capture evidence screenshot and attach URL
+                        v.evidence_image_url = self.evidence_capture.save(
+                            frame=frame,
+                            event_id=v.event_id,
+                            camera_id=v.camera_id,
+                            track_id=v.track_id,
+                            timestamp=v.timestamp,
+                        )
                     if self.producer:
-                        processing_latency = (time.time() - frame_start) * 1000
-                        for v in violations:
-                            v.processing_latency_ms = processing_latency
                         self.producer.send_batch(violations)
 
                 # Calculate FPS
@@ -574,6 +587,10 @@ def main():
              "Creates pred.txt, det.txt, gt.txt (empty), seqinfo.ini, and frames/. "
              "Use for MOTA evaluation: uv run python -m src.evaluation.evaluate_mot --mot-dir <dir>"
     )
+    parser.add_argument(
+        "--no-evidence", action="store_true",
+        help="Disable evidence screenshot capture on violation events"
+    )
     args = parser.parse_args()
 
     pipeline = SentinelPipeline(
@@ -584,6 +601,7 @@ def main():
         frame_stride=args.stride,
         debug_mode=args.debug,
         export_mot=args.export_mot,
+        save_evidence=not args.no_evidence,
     )
     pipeline.run()
 

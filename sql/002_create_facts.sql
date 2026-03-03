@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS fact_violations (
     year INT,
     time_period VARCHAR(20),
 
+    -- Evidence screenshot
+    evidence_image_url TEXT,
+
     -- Metadata
     created_at TIMESTAMP DEFAULT NOW()
 );
