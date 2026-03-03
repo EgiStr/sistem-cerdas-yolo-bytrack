@@ -120,11 +120,13 @@ services:
   spark-master:
     image: bitnamilegacy/spark:3.5.3
     container_name: sentinel-spark-master
+    user: root
     environment:
       SPARK_MODE: master
       SPARK_MASTER_HOST: spark-master
       SPARK_MASTER_PORT: 7077
       SPARK_MASTER_WEBUI_PORT: 8080
+      HADOOP_USER_NAME: spark
       # Memory tuning for 16GB host
       SPARK_DAEMON_MEMORY: 512m
     ports:
@@ -149,6 +151,7 @@ services:
   spark-worker:
     image: bitnamilegacy/spark:3.5.3
     container_name: sentinel-spark-worker
+    user: root
     depends_on:
       - spark-master
     environment:
@@ -156,6 +159,7 @@ services:
       SPARK_MASTER_URL: spark://spark-master:7077
       SPARK_WORKER_MEMORY: 2g
       SPARK_WORKER_CORES: 2
+      HADOOP_USER_NAME: spark
       SPARK_DAEMON_MEMORY: 512m
     ports:
       - "8081:8081"

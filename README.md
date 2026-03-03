@@ -106,8 +106,13 @@ The model classifies three object types:
 │   └── provisioning/             # Grafana provisioning configuration
 ├── models/                       # YOLOv8 model weights (best.pt, gitignored)
 ├── scripts/
-│   ├── run_pipeline.sh           # Full system startup script
-│   └── setup_kafka_topics.sh     # Kafka topic initialization
+│   ├── run_pipeline.ps1          # Setup infrastructure (Docker + Kafka + DB)
+│   ├── run_pipeline.sh           # Same for Linux/macOS
+│   ├── setup_kafka_topics.ps1    # Create Kafka topics
+│   ├── setup_kafka_topics.sh     # Same for Linux/macOS
+│   ├── init-db.ps1               # Run SQL migrations on PostgreSQL
+│   ├── spark_submit.ps1          # Submit Spark stream processor
+│   └── start_all.ps1             # Spark (background) + detector (foreground)
 ├── spark/
 │   └── stream_processor.py       # Spark Structured Streaming consumer
 ├── sql/
@@ -169,43 +174,26 @@ Copy-Item .env.example .env
 ### 4. Start all infrastructure
 
 ```powershell
-# Start all Docker services (Kafka, Spark, PostgreSQL, Grafana)
-docker compose up -d
-
-# OR use the all-in-one script:
+# One command — starts Docker, creates Kafka topics, inits DB:
 .\scripts\run_pipeline.ps1
 ```
 
-### 5. Setup database schema
-
-```powershell
-.\scripts\init-db.ps1
-```
-
-### 6. Setup Kafka topics
-
-```powershell
-.\scripts\setup_kafka_topics.ps1
-```
-
-### 7. Place the YOLOv8 model
+### 5. Place the YOLOv8 model
 
 Place your trained `best.pt` model file in the `models/` directory.
 
-### 8. Run the system
+### 6. Run the system
 
 ```powershell
-# Terminal 1 — Start Spark stream processor
+# Option A — two terminals (recommended)
+# Terminal 1: Spark stream processor
 .\scripts\spark_submit.ps1
 
-# Terminal 2 — Start detection pipeline
-uv run python -m src.pipeline.main --source sample_video.mp4
+# Terminal 2: Detection pipeline
+uv run python -m src.pipeline.main --source test.mp4
 
-# With video display
-uv run python -m src.pipeline.main --source sample_video.mp4 --display
-
-# Without Kafka (testing only)
-uv run python -m src.pipeline.main --source sample_video.mp4 --no-kafka --display
+# Option B — single command (Spark background + detector foreground)
+.\scripts\start_all.ps1 -Video test.mp4 -Display
 ```
 
 ### Web UIs

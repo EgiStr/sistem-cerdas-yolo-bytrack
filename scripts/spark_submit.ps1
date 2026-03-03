@@ -1,34 +1,29 @@
 # ============================================
 # ITERA Smart Sentinel - Spark Submit (Windows)
 # ============================================
-# Submits the Spark stream processor job via Docker.
-# Runs in foreground so you can see logs.
-#
 # Usage: .\scripts\spark_submit.ps1
+# Prerequisites: docker compose up -d
 
 $ErrorActionPreference = "Stop"
-
 $CONTAINER = "sentinel-spark-master"
+$PACKAGES  = "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.postgresql:postgresql:42.7.1"
 
-Write-Host ""
-Write-Host "ITERA Smart Sentinel - Spark Submit" -ForegroundColor Cyan
-Write-Host ("=" * 50)
-
-# Check if Spark master container is running
+# ── Preflight ─────────────────────────────────────────────────
 $running = docker ps --filter "name=$CONTAINER" --format "{{.Names}}" 2>$null
 if ($running -ne $CONTAINER) {
-    Write-Host "[ERROR] Spark master container '$CONTAINER' is not running!" -ForegroundColor Red
-    Write-Host "   Run: docker compose up -d" -ForegroundColor Yellow
+    Write-Host "[ERROR] $CONTAINER is not running. Run: docker compose up -d" -ForegroundColor Red
     exit 1
 }
 
-Write-Host "[RUN] Submitting stream_processor.py to Spark..." -ForegroundColor Yellow
-Write-Host "      Press Ctrl+C to stop" -ForegroundColor DarkGray
+Write-Host "`nSubmitting stream_processor.py ... (Ctrl+C to stop)`n" -ForegroundColor Cyan
 
-docker exec $CONTAINER spark-submit `
-    --master local[2] `
-    --driver-memory 2g `
-    --packages "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.postgresql:postgresql:42.7.1" `
-    --conf "spark.sql.shuffle.partitions=4" `
+docker exec -it $CONTAINER spark-submit `
+    --master "spark://spark-master:7077" `
+    --packages "$PACKAGES" `
     --conf "spark.jars.ivy=/tmp/.ivy2" `
+    --conf "spark.sql.shuffle.partitions=4" `
+    --conf "spark.driver.host=spark-master" `
+    --conf "spark.driver.bindAddress=0.0.0.0" `
     /app/spark/stream_processor.py
+
+Write-Host "`n[DONE] Spark job exited." -ForegroundColor Cyan

@@ -92,11 +92,19 @@ class Settings(BaseSettings):
 
     # --- Kafka ---
     kafka_bootstrap_servers: str = Field(default="localhost:9092")
+    kafka_bootstrap_servers_internal: str = Field(
+        default="kafka:29092",
+        description="Internal Kafka broker address used by Spark inside Docker network"
+    )
     kafka_topic_detections: str = Field(default="video.detections")
     kafka_topic_violations: str = Field(default="video.violations")
 
     # --- Supabase PostgreSQL ---
     supabase_db_host: str = Field(default="localhost")
+    supabase_db_host_internal: str = Field(
+        default="postgres",
+        description="Internal DB host used by Spark inside Docker network"
+    )
     supabase_db_port: int = Field(default=5432)
     supabase_db_name: str = Field(default="postgres")
     supabase_db_user: str = Field(default="postgres")

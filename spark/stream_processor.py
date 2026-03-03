@@ -7,7 +7,7 @@ to PostgreSQL (Supabase) Star Schema.
 
 Usage:
     /opt/spark/bin/spark-submit \
-        --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.8,org.postgresql:postgresql:42.7.1 \
+        --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.postgresql:postgresql:42.7.1 \
         spark/stream_processor.py
 """
 
@@ -79,12 +79,9 @@ def create_spark_session() -> SparkSession:
         SparkSession.builder
         .appName("ITERA-Smart-Sentinel-StreamProcessor")
         .master(os.getenv("SPARK_MASTER", "local[2]"))
-        .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "3g"))
+        .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "2g"))
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.streaming.forceDeleteTempCheckpointLocation", "true")
-        .config("spark.jars.packages",
-                "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.8,"
-                "org.postgresql:postgresql:42.7.1")
         .getOrCreate()
     )
 

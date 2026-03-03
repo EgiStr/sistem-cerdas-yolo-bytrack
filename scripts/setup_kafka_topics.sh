@@ -1,47 +1,21 @@
 #!/usr/bin/env bash
-# ============================================
 # ITERA Smart Sentinel - Kafka Topic Setup
-# ============================================
-# Creates the required Kafka topics for the pipeline.
-# Run this once before starting the pipeline.
-
+# Usage: bash scripts/setup_kafka_topics.sh
 set -euo pipefail
 
-KAFKA_BIN="/opt/kafka/bin"
-BOOTSTRAP="localhost:9092"
+K="sentinel-kafka"
+B="localhost:9092"
 
-echo "🔧 Creating Kafka topics..."
+echo "Creating Kafka topics..."
 
-# Topic for all detection events (high volume, optional)
-${KAFKA_BIN}/kafka-topics.sh \
-    --create \
-    --if-not-exists \
-    --topic video.detections \
-    --partitions 3 \
-    --replication-factor 1 \
-    --bootstrap-server ${BOOTSTRAP} \
-    --config retention.ms=3600000 \
-    --config cleanup.policy=delete
+docker exec $K kafka-topics --create --if-not-exists --topic video.detections \
+    --partitions 3 --replication-factor 1 --bootstrap-server $B \
+    --config retention.ms=3600000
+echo "  video.detections (1h retention)"
 
-echo "✅ Created topic: video.detections (retention: 1 hour)"
+docker exec $K kafka-topics --create --if-not-exists --topic video.violations \
+    --partitions 3 --replication-factor 1 --bootstrap-server $B \
+    --config retention.ms=86400000
+echo "  video.violations (24h retention)"
 
-# Topic for confirmed violations (consumed by Spark)
-${KAFKA_BIN}/kafka-topics.sh \
-    --create \
-    --if-not-exists \
-    --topic video.violations \
-    --partitions 3 \
-    --replication-factor 1 \
-    --bootstrap-server ${BOOTSTRAP} \
-    --config retention.ms=86400000 \
-    --config cleanup.policy=delete
-
-echo "✅ Created topic: video.violations (retention: 24 hours)"
-
-# List all topics
-echo ""
-echo "📋 Current topics:"
-${KAFKA_BIN}/kafka-topics.sh --list --bootstrap-server ${BOOTSTRAP}
-
-echo ""
-echo "🎉 Kafka topics ready!"
+docker exec $K kafka-topics --list --bootstrap-server $B
