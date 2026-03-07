@@ -228,15 +228,12 @@ WHERE date = CURRENT_DATE;
 -- ══════════════════════════════════════════════
 
 -- ── Panel: Pie Chart — Violation type distribution ──
--- Pivoted single-row format like vw_time_period_distribution
--- Each column = one violation type, value = count
--- This format is natively understood by Grafana piechart
+-- Single violation type: Tanpa Helm
+-- Grafana piechart reads column name as label
 CREATE OR REPLACE VIEW vw_violation_type_distribution AS
 SELECT
-    COALESCE(SUM(CASE WHEN vt.type_code = 'no_helmet'           THEN 1 END), 0) AS "Tanpa Helm (Pengendara)",
-    COALESCE(SUM(CASE WHEN vt.type_code = 'no_helmet_passenger' THEN 1 END), 0) AS "Tanpa Helm (Penumpang)"
-FROM fact_violations f
-JOIN dim_violation_type vt ON f.violation_type_fk = vt.type_pk;
+    COUNT(*) AS "Tanpa Helm"
+FROM fact_violations;
 
 
 -- ── Panel: Table — Violation type detail with severity ──

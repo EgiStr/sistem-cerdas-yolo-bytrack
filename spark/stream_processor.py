@@ -310,6 +310,13 @@ def main():
     spark = create_spark_session()
     spark.sparkContext.setLogLevel("WARN")
 
+    # Clean up stale checkpoint to avoid
+    # "Multiple streaming queries are concurrently using ..." errors
+    import shutil
+    if os.path.exists(CHECKPOINT_DIR):
+        shutil.rmtree(CHECKPOINT_DIR, ignore_errors=True)
+        print(f"🧹 Cleared stale checkpoint: {CHECKPOINT_DIR}")
+
     # Read from Kafka
     stream = read_kafka_stream(spark)
 

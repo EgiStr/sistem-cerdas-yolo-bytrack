@@ -55,8 +55,7 @@ ON CONFLICT (camera_id) DO NOTHING;
 
 INSERT INTO dim_violation_type (type_code, type_name, description, severity_level)
 VALUES
-    ('no_helmet', 'Tidak Menggunakan Helm', 'Pengendara motor tanpa helm di area kampus', 3),
-    ('no_helmet_passenger', 'Penumpang Tanpa Helm', 'Penumpang motor tanpa helm di area kampus', 3)
+    ('no_helmet', 'Tanpa Helm', 'Pengendara motor tanpa helm di area kampus', 3)
 ON CONFLICT (type_code) DO NOTHING;
 
 -- ============================================

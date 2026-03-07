@@ -1,0 +1,280 @@
+{
+  "metadata": {
+    "collected_at": "2026-03-04T19:01:11.590221+00:00",
+    "script": "scripts/evidence_streaming.py",
+    "purpose": "Subbab 5 — Distribusi dan Pemrosesan Aliran Data (Apache Kafka & Spark Structured Streaming)"
+  },
+  "kafka_topic_structure": {
+    "bootstrap_servers": "localhost:9092",
+    "brokers": [
+      {
+        "broker_id": 1,
+        "host": "localhost",
+        "port": 9092
+      }
+    ],
+    "total_topics": 3,
+    "all_topic_names": [
+      "__consumer_offsets",
+      "video.detections",
+      "video.violations"
+    ],
+    "target_topic": "video.violations",
+    "num_partitions": 3,
+    "partitions": {
+      "0": {
+        "partition_id": 0,
+        "leader": 1,
+        "replicas": [
+          1
+        ],
+        "isrs": [
+          1
+        ]
+      },
+      "1": {
+        "partition_id": 1,
+        "leader": 1,
+        "replicas": [
+          1
+        ],
+        "isrs": [
+          1
+        ]
+      },
+      "2": {
+        "partition_id": 2,
+        "leader": 1,
+        "replicas": [
+          1
+        ],
+        "isrs": [
+          1
+        ]
+      }
+    },
+    "offsets_per_partition": {
+      "0": {
+        "low": 155,
+        "high": 1234,
+        "messages_available": 1079
+      },
+      "1": {
+        "low": 112,
+        "high": 943,
+        "messages_available": 831
+      },
+      "2": {
+        "low": 85,
+        "high": 1375,
+        "messages_available": 1290
+      }
+    },
+    "replication_factor": 1
+  },
+  "producer_throughput": {
+    "num_events_sent": 500,
+    "num_delivered": 500,
+    "num_failed": 0,
+    "num_remaining_in_queue": 0,
+    "delivery_success_rate_pct": 100.0,
+    "produce_duration_s": 0.044,
+    "throughput_msgs_per_sec": 11485.8,
+    "throughput_bytes_per_sec": 3854572.0,
+    "throughput_kb_per_sec": 3764.23,
+    "total_bytes_sent": 167798,
+    "avg_payload_bytes": 335.6,
+    "compression": "snappy",
+    "acks_mode": "all",
+    "producer_config": {
+      "linger_ms": 5,
+      "batch_num_messages": 100,
+      "retries": 3
+    },
+    "failed_errors": [],
+    "event_ids_sent_count": 500
+  },
+  "consumer_verification": {
+    "consumer_group_id": "evidence-verify-e932bffc",
+    "num_expected": 500,
+    "num_total_received": 3700,
+    "num_matched": 500,
+    "num_missing": 0,
+    "num_extra_from_previous": 3200,
+    "match_rate_pct": 100.0,
+    "message_loss": 0,
+    "message_loss_pct": 0.0,
+    "consume_duration_s": 15.809,
+    "consume_rate_msgs_per_sec": 234.0,
+    "total_bytes_received": 1240200,
+    "partition_distribution": {
+      "2": 1490,
+      "1": 961,
+      "0": 1249
+    },
+    "sample_messages": [
+      {
+        "kafka_metadata": {
+          "topic": "video.violations",
+          "partition": 2,
+          "offset": 85,
+          "key": "1001",
+          "timestamp_ms": 1772649560227
+        },
+        "payload": {
+          "event_id": "evidence-test-9888a0766d08",
+          "track_id": 1001,
+          "timestamp": "2026-03-04T18:39:20.227528+00:00",
+          "camera_id": "gate_utama_01",
+          "violation_type": "no_helmet",
+          "confidence": 0.76,
+          "bbox_x1": 101,
+          "bbox_y1": 200,
+          "bbox_x2": 251,
+          "bbox_y2": 400,
+          "frame_number": 5,
+          "processing_latency_ms": 16.0,
+          "evidence_image_url": null
+        }
+      },
+      {
+        "kafka_metadata": {
+          "topic": "video.violations",
+          "partition": 2,
+          "offset": 86,
+          "key": "1003",
+          "timestamp_ms": 1772649560227
+        },
+        "payload": {
+          "event_id": "evidence-test-d26ece561fa3",
+          "track_id": 1003,
+          "timestamp": "2026-03-04T18:39:20.227832+00:00",
+          "camera_id": "gate_utama_01",
+          "violation_type": "no_helmet",
+          "confidence": 0.78,
+          "bbox_x1": 103,
+          "bbox_y1": 200,
+          "bbox_x2": 253,
+          "bbox_y2": 400,
+          "frame_number": 15,
+          "processing_latency_ms": 18.0,
+          "evidence_image_url": null
+        }
+      },
+      {
+        "kafka_metadata": {
+          "topic": "video.violations",
+          "partition": 2,
+          "offset": 87,
+          "key": "1005",
+          "timestamp_ms": 1772649560228
+        },
+        "payload": {
+          "event_id": "evidence-test-a77f38904f1e",
+          "track_id": 1005,
+          "timestamp": "2026-03-04T18:39:20.228042+00:00",
+          "camera_id": "gate_utama_01",
+          "violation_type": "no_helmet",
+          "confidence": 0.8,
+          "bbox_x1": 105,
+          "bbox_y1": 200,
+          "bbox_x2": 255,
+          "bbox_y2": 400,
+          "frame_number": 25,
+          "processing_latency_ms": 20.0,
+          "evidence_image_url": null
+        }
+      }
+    ],
+    "missing_event_ids_sample": []
+  },
+  "spark_streaming_metrics": {
+    "status": "unreachable",
+    "spark_url": "http://localhost:4040",
+    "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+  },
+  "e2e_kafka_latency": {
+    "num_pings": 20,
+    "num_successful": 20,
+    "latency_ms": {
+      "mean": 4.16,
+      "median": 2.65,
+      "min": 2.08,
+      "max": 24.95,
+      "p95": 24.95,
+      "stdev": 5.27
+    },
+    "all_latencies_ms": [
+      11.27,
+      2.58,
+      2.84,
+      2.92,
+      2.53,
+      2.67,
+      2.58,
+      2.43,
+      2.22,
+      2.73,
+      2.08,
+      3.45,
+      2.86,
+      2.62,
+      2.37,
+      2.44,
+      2.11,
+      24.95,
+      2.74,
+      2.81
+    ]
+  },
+  "spark_processor_config": {
+    "trigger_interval": "5 seconds",
+    "watermark_duration": "30 seconds",
+    "dedup_keys": [
+      "track_id",
+      "camera_id"
+    ],
+    "output_mode": "append",
+    "sink_type": "foreachBatch → PostgreSQL JDBC",
+    "checkpoint_dir": "/tmp/sentinel-checkpoints",
+    "kafka_source": {
+      "bootstrap_servers": "kafka:29092",
+      "topic": "video.violations",
+      "starting_offsets": "latest",
+      "max_offsets_per_trigger": 1000,
+      "fail_on_data_loss": false
+    },
+    "spark_config": {
+      "master": "spark://spark-master:7077",
+      "driver_memory": "2g",
+      "shuffle_partitions": 4,
+      "app_name": "ITERA-Smart-Sentinel-StreamProcessor"
+    },
+    "enrichment": {
+      "time_dimensions": [
+        "hour",
+        "minute",
+        "day_of_week",
+        "date",
+        "week_of_year",
+        "month",
+        "year",
+        "time_period"
+      ],
+      "time_period_labels": {
+        "05-10": "pagi",
+        "11-14": "siang",
+        "15-17": "sore",
+        "else": "malam"
+      }
+    },
+    "database_target": {
+      "tables": [
+        "dim_time",
+        "fact_violations"
+      ],
+      "jdbc_url": "jdbc:postgresql://localhost:5432/sentinel_db",
+      "write_mode": "append"
+    }
+  }
+}

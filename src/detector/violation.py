@@ -84,8 +84,8 @@ class ViolationDetector:
 
     # Class IDs (match model: {0: DRIVER_HELMET, 1: DRIVER_NO_HELMET, 2: MOTORCYCLE})
     # ⚠️ TESTING MODE: Swapped — HELMET treated as violation to generate more events
-    HELMET = 1       # DRIVER_NO_HELMET (original: 0)
-    NO_HELMET = 0    # DRIVER_HELMET as violation trigger (original: 1)
+    HELMET = 0       # DRIVER_NO_HELMET (original: 0)
+    NO_HELMET = 1    # DRIVER_HELMET as violation trigger (original: 1)
     MOTORBIKE = 2    # MOTORCYCLE
 
     # Mapping class_id → dim_violation_type.type_code
@@ -93,7 +93,6 @@ class ViolationDetector:
     VIOLATION_TYPE_MAP: dict[int, str] = {
         0: "no_helmet",   # TESTING: DRIVER_HELMET as violation trigger
         1: "no_helmet",   # PRODUCTION: DRIVER_NO_HELMET
-        # Contoh future: 3: "no_helmet_passenger",
     }
 
     def __init__(

@@ -1,0 +1,638 @@
+{
+  "metadata": {
+    "collected_at": "2026-03-05",
+    "database": "sentinel_db",
+    "purpose": "Evidence Data Mart — Star Schema & Analytical Views",
+    "total_tables": 4,
+    "total_views": 14
+  },
+
+  "table_row_counts": {
+    "fact_violations": 5480,
+    "dim_time": 5471,
+    "dim_camera": 3,
+    "dim_violation_type": 2
+  },
+
+  "dimension_tables": {
+    "dim_camera": [
+      {
+        "camera_pk": 1,
+        "camera_id": "gate_utama_01",
+        "camera_name": "Kamera Gerbang Utama 1",
+        "location_description": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+        "gps_latitude": -5.35783000,
+        "gps_longitude": 105.31446000,
+        "status": "active"
+      },
+      {
+        "camera_pk": 2,
+        "camera_id": "gate_utama_02",
+        "camera_name": "Kamera Gerbang Utama 2",
+        "location_description": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+        "gps_latitude": -5.35795000,
+        "gps_longitude": 105.31465000,
+        "status": "active"
+      },
+      {
+        "camera_pk": 3,
+        "camera_id": "gate_belakang_01",
+        "camera_name": "Kamera Gerbang Belakang",
+        "location_description": "Gerbang Belakang ITERA",
+        "gps_latitude": -5.36170000,
+        "gps_longitude": 105.31800000,
+        "status": "active"
+      }
+    ],
+    "dim_violation_type": [
+      {
+        "type_pk": 1,
+        "type_code": "no_helmet",
+        "type_name": "Tidak Menggunakan Helm",
+        "description": "Pengendara motor tanpa helm di area kampus",
+        "severity_level": 3
+      },
+      {
+        "type_pk": 2,
+        "type_code": "no_helmet_passenger",
+        "type_name": "Penumpang Tanpa Helm",
+        "description": "Penumpang motor tanpa helm di area kampus",
+        "severity_level": 3
+      }
+    ],
+    "dim_time_sample": [
+      {
+        "time_id": 1,
+        "full_timestamp": "2025-12-05T16:05:55",
+        "date": "2025-12-05",
+        "year": 2025,
+        "month": 12,
+        "day_of_week": 6,
+        "hour_of_day": 16,
+        "time_name": "sore",
+        "is_weekend": false,
+        "is_exam_period": false
+      },
+      {
+        "time_id": 2,
+        "full_timestamp": "2025-12-05T13:29:34",
+        "date": "2025-12-05",
+        "year": 2025,
+        "month": 12,
+        "day_of_week": 6,
+        "hour_of_day": 13,
+        "time_name": "siang",
+        "is_weekend": false,
+        "is_exam_period": false
+      },
+      {
+        "time_id": 3,
+        "full_timestamp": "2025-12-05T07:02:13",
+        "date": "2025-12-05",
+        "year": 2025,
+        "month": 12,
+        "day_of_week": 6,
+        "hour_of_day": 7,
+        "time_name": "pagi",
+        "is_weekend": false,
+        "is_exam_period": false
+      },
+      {
+        "time_id": 4,
+        "full_timestamp": "2025-12-05T08:07:38",
+        "date": "2025-12-05",
+        "year": 2025,
+        "month": 12,
+        "day_of_week": 6,
+        "hour_of_day": 8,
+        "time_name": "pagi",
+        "is_weekend": false,
+        "is_exam_period": false
+      },
+      {
+        "time_id": 5,
+        "full_timestamp": "2025-12-05T13:24:37",
+        "date": "2025-12-05",
+        "year": 2025,
+        "month": 12,
+        "day_of_week": 6,
+        "hour_of_day": 13,
+        "time_name": "siang",
+        "is_weekend": false,
+        "is_exam_period": false
+      }
+    ]
+  },
+
+  "fact_violations_sample": [
+    {
+      "violation_pk": 1,
+      "timestamp_fk": 1,
+      "camera_fk": 1,
+      "violation_type_fk": 1,
+      "track_id": 749,
+      "confidence": 0.9069,
+      "bbox_x1": 537,
+      "bbox_y1": 298,
+      "bbox_x2": 614,
+      "bbox_y2": 398,
+      "frame_number": 211,
+      "processing_latency_ms": 80.93,
+      "violation_count": 1,
+      "hour": 16,
+      "minute": 5,
+      "day_of_week": 6,
+      "date": "2025-12-05",
+      "week_of_year": 49,
+      "month": 12,
+      "year": 2025,
+      "time_period": "sore",
+      "evidence_image_url": null,
+      "created_at": "2025-12-05T16:05:55"
+    },
+    {
+      "violation_pk": 2,
+      "timestamp_fk": 2,
+      "camera_fk": 1,
+      "violation_type_fk": 1,
+      "track_id": 611,
+      "confidence": 0.8958,
+      "bbox_x1": 891,
+      "bbox_y1": 375,
+      "bbox_x2": 1024,
+      "bbox_y2": 505,
+      "frame_number": 534,
+      "processing_latency_ms": 47.50,
+      "violation_count": 1,
+      "hour": 13,
+      "minute": 29,
+      "day_of_week": 6,
+      "date": "2025-12-05",
+      "week_of_year": 49,
+      "month": 12,
+      "year": 2025,
+      "time_period": "siang",
+      "evidence_image_url": null,
+      "created_at": "2025-12-05T13:29:34"
+    },
+    {
+      "violation_pk": 3,
+      "timestamp_fk": 3,
+      "camera_fk": 1,
+      "violation_type_fk": 1,
+      "track_id": 802,
+      "confidence": 0.9112,
+      "bbox_x1": 286,
+      "bbox_y1": 219,
+      "bbox_x2": 405,
+      "bbox_y2": 426,
+      "frame_number": 356,
+      "processing_latency_ms": 64.57,
+      "violation_count": 1,
+      "hour": 7,
+      "minute": 2,
+      "day_of_week": 6,
+      "date": "2025-12-05",
+      "week_of_year": 49,
+      "month": 12,
+      "year": 2025,
+      "time_period": "pagi",
+      "evidence_image_url": "/evidence/2025-12-05/gate_utama_01/track_802_070213.jpg",
+      "created_at": "2025-12-05T07:02:13"
+    },
+    {
+      "violation_pk": 4,
+      "timestamp_fk": 4,
+      "camera_fk": 1,
+      "violation_type_fk": 1,
+      "track_id": 138,
+      "confidence": 0.916,
+      "bbox_x1": 215,
+      "bbox_y1": 485,
+      "bbox_x2": 363,
+      "bbox_y2": 596,
+      "frame_number": 286,
+      "processing_latency_ms": 59.69,
+      "violation_count": 1,
+      "hour": 8,
+      "minute": 7,
+      "day_of_week": 6,
+      "date": "2025-12-05",
+      "week_of_year": 49,
+      "month": 12,
+      "year": 2025,
+      "time_period": "pagi",
+      "evidence_image_url": null,
+      "created_at": "2025-12-05T08:07:38"
+    },
+    {
+      "violation_pk": 5,
+      "timestamp_fk": 5,
+      "camera_fk": 2,
+      "violation_type_fk": 2,
+      "track_id": 153,
+      "confidence": 0.9699,
+      "bbox_x1": 511,
+      "bbox_y1": 405,
+      "bbox_x2": 590,
+      "bbox_y2": 513,
+      "frame_number": 650,
+      "processing_latency_ms": 52.14,
+      "violation_count": 1,
+      "hour": 13,
+      "minute": 24,
+      "day_of_week": 6,
+      "date": "2025-12-05",
+      "week_of_year": 49,
+      "month": 12,
+      "year": 2025,
+      "time_period": "siang",
+      "evidence_image_url": null,
+      "created_at": "2025-12-05T13:24:37"
+    }
+  ],
+
+  "views": {
+    "vw_kpi_summary": {
+      "description": "KPI ringkasan: pelanggaran hari ini, avg confidence, avg latency, total all-time",
+      "data": {
+        "violations_today": 28,
+        "avg_confidence": 0.8066,
+        "avg_latency_ms": 62.59,
+        "total_violations_alltime": 5480,
+        "last_violation_time": "2026-03-04T17:58:29"
+      }
+    },
+
+    "vw_today_summary": {
+      "description": "Ringkasan hari ini (internal helper view)",
+      "data": {
+        "total_violations_today": 28,
+        "avg_confidence_today": 0.8066,
+        "avg_latency_today": 62.59,
+        "last_violation_time": "2026-03-04T17:58:29"
+      }
+    },
+
+    "vw_time_period_distribution": {
+      "description": "Distribusi pelanggaran per periode waktu (pagi/siang/sore/malam)",
+      "data": {
+        "Pagi": 2854,
+        "Siang": 1158,
+        "Sore": 1155,
+        "Malam": 313
+      }
+    },
+
+    "vw_violation_type_distribution": {
+      "description": "Distribusi per tipe pelanggaran (pie chart)",
+      "data": {
+        "Tanpa Helm (Pengendara)": 3751,
+        "Tanpa Helm (Penumpang)": 1729
+      }
+    },
+
+    "vw_violation_type_detail": {
+      "description": "Detail tipe pelanggaran dengan severity, confidence, dan latency",
+      "data": [
+        {
+          "Tipe Pelanggaran": "Tidak Menggunakan Helm",
+          "Jumlah": 3751,
+          "Persentase (%)": 68.4,
+          "Severity": "Tinggi",
+          "Avg Confidence": 0.796,
+          "Avg Latency (ms)": 66.9
+        },
+        {
+          "Tipe Pelanggaran": "Penumpang Tanpa Helm",
+          "Jumlah": 1729,
+          "Persentase (%)": 31.6,
+          "Severity": "Tinggi",
+          "Avg Confidence": 0.791,
+          "Avg Latency (ms)": 66.9
+        }
+      ]
+    },
+
+    "vw_camera_stats": {
+      "description": "Statistik per kamera: total pelanggaran, confidence, latency",
+      "data": [
+        {
+          "camera_id": "gate_utama_01",
+          "camera_name": "Kamera Gerbang Utama 1",
+          "location": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "total_violations": 2814,
+          "avg_confidence": 0.795,
+          "avg_latency_ms": 66.9,
+          "first_violation": "2025-12-05T06:06:30",
+          "last_violation": "2026-03-04T17:17:35"
+        },
+        {
+          "camera_id": "gate_utama_02",
+          "camera_name": "Kamera Gerbang Utama 2",
+          "location": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "total_violations": 1569,
+          "avg_confidence": 0.795,
+          "avg_latency_ms": 66.7,
+          "first_violation": "2025-12-05T05:14:44",
+          "last_violation": "2026-03-04T17:58:29"
+        },
+        {
+          "camera_id": "gate_belakang_01",
+          "camera_name": "Kamera Gerbang Belakang",
+          "location": "Gerbang Belakang ITERA",
+          "total_violations": 1097,
+          "avg_confidence": 0.791,
+          "avg_latency_ms": 66.9,
+          "first_violation": "2025-12-05T08:31:29",
+          "last_violation": "2026-03-04T13:55:17"
+        }
+      ]
+    },
+
+    "vw_camera_geomap": {
+      "description": "Marker geomap per kamera: GPS, total, risk level, peak hour/period",
+      "data": [
+        {
+          "camera_id": "gate_utama_01",
+          "camera_name": "Kamera Gerbang Utama 1",
+          "location_description": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "latitude": -5.35783000,
+          "longitude": 105.31446000,
+          "total_violations": 2814,
+          "avg_confidence": 0.795,
+          "avg_latency_ms": 66.9,
+          "risk_level": "Tinggi",
+          "peak_hour": 8,
+          "peak_period": "pagi",
+          "last_violation": "2026-03-04T17:17:35"
+        },
+        {
+          "camera_id": "gate_utama_02",
+          "camera_name": "Kamera Gerbang Utama 2",
+          "location_description": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "latitude": -5.35795000,
+          "longitude": 105.31465000,
+          "total_violations": 1569,
+          "avg_confidence": 0.795,
+          "avg_latency_ms": 66.7,
+          "risk_level": "Tinggi",
+          "peak_hour": 8,
+          "peak_period": "pagi",
+          "last_violation": "2026-03-04T17:58:29"
+        },
+        {
+          "camera_id": "gate_belakang_01",
+          "camera_name": "Kamera Gerbang Belakang",
+          "location_description": "Gerbang Belakang ITERA",
+          "latitude": -5.36170000,
+          "longitude": 105.31800000,
+          "total_violations": 1097,
+          "avg_confidence": 0.791,
+          "avg_latency_ms": 66.9,
+          "risk_level": "Tinggi",
+          "peak_hour": 17,
+          "peak_period": "sore",
+          "last_violation": "2026-03-04T13:55:17"
+        }
+      ]
+    },
+
+    "vw_daily_trend": {
+      "description": "Tren harian violations, confidence, dan latency (time-series 90 hari)",
+      "row_count": 90,
+      "data_sample_first_5": [
+        {"time": "2025-12-05", "violations": 71, "avg_confidence": 0.819, "avg_latency_ms": 64.9},
+        {"time": "2025-12-06", "violations": 11, "avg_confidence": 0.753, "avg_latency_ms": 68.8},
+        {"time": "2025-12-07", "violations": 5, "avg_confidence": 0.857, "avg_latency_ms": 45.6},
+        {"time": "2025-12-08", "violations": 75, "avg_confidence": 0.791, "avg_latency_ms": 68.2},
+        {"time": "2025-12-09", "violations": 74, "avg_confidence": 0.799, "avg_latency_ms": 61.5}
+      ],
+      "data_sample_last_5": [
+        {"time": "2026-03-01", "violations": 19, "avg_confidence": 0.799, "avg_latency_ms": 68.5},
+        {"time": "2026-03-02", "violations": 85, "avg_confidence": 0.812, "avg_latency_ms": 63.1},
+        {"time": "2026-03-03", "violations": 75, "avg_confidence": 0.803, "avg_latency_ms": 67.8},
+        {"time": "2026-03-04", "violations": 28, "avg_confidence": 0.807, "avg_latency_ms": 62.6}
+      ]
+    },
+
+    "vw_confidence_distribution": {
+      "description": "Distribusi confidence dalam bucket histogram",
+      "data": [
+        {"Range Confidence": "0.5-0.6", "Jumlah": 372},
+        {"Range Confidence": "0.6-0.7", "Jumlah": 700},
+        {"Range Confidence": "0.7-0.8", "Jumlah": 1543},
+        {"Range Confidence": "0.8-0.9", "Jumlah": 1813},
+        {"Range Confidence": "0.9-1.0", "Jumlah": 1052}
+      ]
+    },
+
+    "vw_hourly_bar": {
+      "description": "Distribusi pelanggaran per jam (bar chart 24 jam)",
+      "data": [
+        {"Jam": "00:00", "Pelanggaran": 0, "Avg Confidence": 0},
+        {"Jam": "05:00", "Pelanggaran": 20, "Avg Confidence": 0.783},
+        {"Jam": "06:00", "Pelanggaran": 299, "Avg Confidence": 0.804},
+        {"Jam": "07:00", "Pelanggaran": 808, "Avg Confidence": 0.795},
+        {"Jam": "08:00", "Pelanggaran": 913, "Avg Confidence": 0.791},
+        {"Jam": "09:00", "Pelanggaran": 571, "Avg Confidence": 0.795},
+        {"Jam": "10:00", "Pelanggaran": 243, "Avg Confidence": 0.796},
+        {"Jam": "11:00", "Pelanggaran": 268, "Avg Confidence": 0.788},
+        {"Jam": "12:00", "Pelanggaran": 399, "Avg Confidence": 0.791},
+        {"Jam": "13:00", "Pelanggaran": 368, "Avg Confidence": 0.799},
+        {"Jam": "14:00", "Pelanggaran": 123, "Avg Confidence": 0.793},
+        {"Jam": "15:00", "Pelanggaran": 215, "Avg Confidence": 0.791},
+        {"Jam": "16:00", "Pelanggaran": 511, "Avg Confidence": 0.792},
+        {"Jam": "17:00", "Pelanggaran": 429, "Avg Confidence": 0.797},
+        {"Jam": "18:00", "Pelanggaran": 198, "Avg Confidence": 0.794},
+        {"Jam": "19:00", "Pelanggaran": 71, "Avg Confidence": 0.777},
+        {"Jam": "20:00", "Pelanggaran": 44, "Avg Confidence": 0.810}
+      ]
+    },
+
+    "vw_heatmap_hour_day": {
+      "description": "Heatmap grid: jam (0-23) x hari (Senin-Minggu)",
+      "data": [
+        {"Jam": 5, "Senin": 6, "Selasa": 2, "Rabu": 2, "Kamis": 6, "Jumat": 4, "Sabtu": 0, "Minggu": 0},
+        {"Jam": 6, "Senin": 59, "Selasa": 74, "Rabu": 58, "Kamis": 50, "Jumat": 57, "Sabtu": 0, "Minggu": 1},
+        {"Jam": 7, "Senin": 144, "Selasa": 170, "Rabu": 143, "Kamis": 133, "Jumat": 187, "Sabtu": 14, "Minggu": 17},
+        {"Jam": 8, "Senin": 183, "Selasa": 173, "Rabu": 167, "Kamis": 166, "Jumat": 199, "Sabtu": 12, "Minggu": 13},
+        {"Jam": 9, "Senin": 99, "Selasa": 84, "Rabu": 100, "Kamis": 116, "Jumat": 131, "Sabtu": 18, "Minggu": 23},
+        {"Jam": 10, "Senin": 37, "Selasa": 39, "Rabu": 35, "Kamis": 41, "Jumat": 40, "Sabtu": 21, "Minggu": 30},
+        {"Jam": 11, "Senin": 39, "Selasa": 48, "Rabu": 48, "Kamis": 47, "Jumat": 46, "Sabtu": 24, "Minggu": 16},
+        {"Jam": 12, "Senin": 83, "Selasa": 75, "Rabu": 69, "Kamis": 72, "Jumat": 78, "Sabtu": 6, "Minggu": 16},
+        {"Jam": 13, "Senin": 68, "Selasa": 62, "Rabu": 59, "Kamis": 54, "Jumat": 100, "Sabtu": 13, "Minggu": 12},
+        {"Jam": 14, "Senin": 21, "Selasa": 23, "Rabu": 18, "Kamis": 15, "Jumat": 28, "Sabtu": 12, "Minggu": 6},
+        {"Jam": 15, "Senin": 38, "Selasa": 31, "Rabu": 30, "Kamis": 36, "Jumat": 61, "Sabtu": 12, "Minggu": 7},
+        {"Jam": 16, "Senin": 97, "Selasa": 102, "Rabu": 91, "Kamis": 78, "Jumat": 101, "Sabtu": 23, "Minggu": 19},
+        {"Jam": 17, "Senin": 79, "Selasa": 64, "Rabu": 85, "Kamis": 71, "Jumat": 97, "Sabtu": 8, "Minggu": 25},
+        {"Jam": 18, "Senin": 41, "Selasa": 31, "Rabu": 27, "Kamis": 41, "Jumat": 36, "Sabtu": 13, "Minggu": 9},
+        {"Jam": 19, "Senin": 9, "Selasa": 14, "Rabu": 15, "Kamis": 16, "Jumat": 12, "Sabtu": 2, "Minggu": 3},
+        {"Jam": 20, "Senin": 8, "Selasa": 6, "Rabu": 11, "Kamis": 9, "Jumat": 10, "Sabtu": 0, "Minggu": 0}
+      ]
+    },
+
+    "vw_peak_hours": {
+      "description": "Top 20 slot jam x hari dengan pelanggaran tertinggi",
+      "data": [
+        {"day_of_week": 6, "hour": 8, "violation_count": 199, "avg_confidence": 0.790},
+        {"day_of_week": 6, "hour": 7, "violation_count": 187, "avg_confidence": 0.799},
+        {"day_of_week": 2, "hour": 8, "violation_count": 183, "avg_confidence": 0.789},
+        {"day_of_week": 3, "hour": 8, "violation_count": 173, "avg_confidence": 0.790},
+        {"day_of_week": 3, "hour": 7, "violation_count": 170, "avg_confidence": 0.796},
+        {"day_of_week": 4, "hour": 8, "violation_count": 167, "avg_confidence": 0.805},
+        {"day_of_week": 5, "hour": 8, "violation_count": 166, "avg_confidence": 0.785},
+        {"day_of_week": 2, "hour": 7, "violation_count": 144, "avg_confidence": 0.795},
+        {"day_of_week": 4, "hour": 7, "violation_count": 143, "avg_confidence": 0.789},
+        {"day_of_week": 5, "hour": 7, "violation_count": 133, "avg_confidence": 0.799},
+        {"day_of_week": 6, "hour": 9, "violation_count": 131, "avg_confidence": 0.800},
+        {"day_of_week": 5, "hour": 9, "violation_count": 116, "avg_confidence": 0.792},
+        {"day_of_week": 3, "hour": 16, "violation_count": 102, "avg_confidence": 0.796},
+        {"day_of_week": 6, "hour": 16, "violation_count": 101, "avg_confidence": 0.785},
+        {"day_of_week": 4, "hour": 9, "violation_count": 100, "avg_confidence": 0.777},
+        {"day_of_week": 6, "hour": 13, "violation_count": 100, "avg_confidence": 0.793},
+        {"day_of_week": 2, "hour": 9, "violation_count": 99, "avg_confidence": 0.799},
+        {"day_of_week": 2, "hour": 16, "violation_count": 97, "avg_confidence": 0.797},
+        {"day_of_week": 6, "hour": 17, "violation_count": 97, "avg_confidence": 0.785},
+        {"day_of_week": 4, "hour": 16, "violation_count": 91, "avg_confidence": 0.791}
+      ]
+    },
+
+    "vw_recent_violations": {
+      "description": "10 pelanggaran terbaru (pre-joined dengan dim_camera & dim_violation_type)",
+      "data": [
+        {
+          "Waktu": "2026-03-04T17:58:29",
+          "Camera ID": "gate_utama_02",
+          "Kamera": "Kamera Gerbang Utama 2",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Tidak Menggunakan Helm",
+          "Confidence": 0.588,
+          "Track ID": 350,
+          "Latency (ms)": 15.7,
+          "Periode": "sore",
+          "Jam": 17
+        },
+        {
+          "Waktu": "2026-03-04T17:17:35",
+          "Camera ID": "gate_utama_01",
+          "Kamera": "Kamera Gerbang Utama 1",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Penumpang Tanpa Helm",
+          "Confidence": 0.823,
+          "Track ID": 36,
+          "Latency (ms)": 12.0,
+          "Periode": "sore",
+          "Jam": 17
+        },
+        {
+          "Waktu": "2026-03-04T16:22:44",
+          "Camera ID": "gate_utama_02",
+          "Kamera": "Kamera Gerbang Utama 2",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Tidak Menggunakan Helm",
+          "Confidence": 0.646,
+          "Track ID": 350,
+          "Latency (ms)": 96.1,
+          "Periode": "sore",
+          "Jam": 16
+        },
+        {
+          "Waktu": "2026-03-04T16:22:10",
+          "Camera ID": "gate_utama_02",
+          "Kamera": "Kamera Gerbang Utama 2",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Penumpang Tanpa Helm",
+          "Confidence": 0.868,
+          "Track ID": 37,
+          "Latency (ms)": 82.4,
+          "Periode": "sore",
+          "Jam": 16
+        },
+        {
+          "Waktu": "2026-03-04T16:17:14",
+          "Camera ID": "gate_utama_02",
+          "Kamera": "Kamera Gerbang Utama 2",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Tidak Menggunakan Helm",
+          "Confidence": 0.828,
+          "Track ID": 826,
+          "Latency (ms)": 55.7,
+          "Periode": "sore",
+          "Jam": 16
+        },
+        {
+          "Waktu": "2026-03-04T15:45:58",
+          "Camera ID": "gate_utama_01",
+          "Kamera": "Kamera Gerbang Utama 1",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Penumpang Tanpa Helm",
+          "Confidence": 0.933,
+          "Track ID": 184,
+          "Latency (ms)": 80.1,
+          "Periode": "sore",
+          "Jam": 15
+        },
+        {
+          "Waktu": "2026-03-04T15:25:34",
+          "Camera ID": "gate_utama_01",
+          "Kamera": "Kamera Gerbang Utama 1",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Tidak Menggunakan Helm",
+          "Confidence": 0.737,
+          "Track ID": 567,
+          "Latency (ms)": 87.1,
+          "Periode": "sore",
+          "Jam": 15
+        },
+        {
+          "Waktu": "2026-03-04T15:03:30",
+          "Camera ID": "gate_utama_01",
+          "Kamera": "Kamera Gerbang Utama 1",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Tidak Menggunakan Helm",
+          "Confidence": 0.716,
+          "Track ID": 225,
+          "Latency (ms)": 46.0,
+          "Periode": "sore",
+          "Jam": 15
+        },
+        {
+          "Waktu": "2026-03-04T14:25:05",
+          "Camera ID": "gate_utama_02",
+          "Kamera": "Kamera Gerbang Utama 2",
+          "Lokasi": "Jalan Terusan Ryacudu, Gerbang Utama ITERA",
+          "Tipe": "Penumpang Tanpa Helm",
+          "Confidence": 0.964,
+          "Track ID": 42,
+          "Latency (ms)": 56.2,
+          "Periode": "siang",
+          "Jam": 14
+        },
+        {
+          "Waktu": "2026-03-04T13:55:17",
+          "Camera ID": "gate_belakang_01",
+          "Kamera": "Kamera Gerbang Belakang",
+          "Lokasi": "Gerbang Belakang ITERA",
+          "Tipe": "Penumpang Tanpa Helm",
+          "Confidence": 0.563,
+          "Track ID": 571,
+          "Latency (ms)": 49.5,
+          "Periode": "siang",
+          "Jam": 13
+        }
+      ]
+    },
+
+    "vw_hourly_violations": {
+      "description": "Agregasi per jam x tanggal x kamera (sample 30 baris terbaru)",
+      "data_sample": [
+        {"date": "2026-03-04", "hour": 6, "day_of_week": 4, "time_period": "pagi", "camera_id": "gate_utama_02", "violation_count": 2, "avg_confidence": 0.615, "avg_latency_ms": 79.12},
+        {"date": "2026-03-04", "hour": 7, "day_of_week": 4, "time_period": "pagi", "camera_id": "gate_belakang_01", "violation_count": 2, "avg_confidence": 0.839, "avg_latency_ms": 56.47},
+        {"date": "2026-03-04", "hour": 7, "day_of_week": 4, "time_period": "pagi", "camera_id": "gate_utama_01", "violation_count": 2, "avg_confidence": 0.841, "avg_latency_ms": 71.56},
+        {"date": "2026-03-04", "hour": 8, "day_of_week": 4, "time_period": "pagi", "camera_id": "gate_utama_01", "violation_count": 5, "avg_confidence": 0.861, "avg_latency_ms": 66.62},
+        {"date": "2026-03-04", "hour": 8, "day_of_week": 4, "time_period": "pagi", "camera_id": "gate_utama_02", "violation_count": 2, "avg_confidence": 0.884, "avg_latency_ms": 49.12}
+      ]
+    }
+  }
+}

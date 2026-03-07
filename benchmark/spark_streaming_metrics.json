@@ -1,0 +1,170 @@
+{
+  "collection_info": {
+    "collected_at": "2026-03-04T19:01:22.000794",
+    "script": "spark/spark_metrics_collector.py",
+    "purpose": "Subbab 5 — Spark Structured Streaming batch metrics",
+    "kafka_servers": "kafka:29092",
+    "kafka_topic": "video.violations",
+    "trigger_interval": "5 seconds",
+    "total_batches": 12,
+    "non_empty_batches": 3,
+    "empty_batches": 9
+  },
+  "aggregate_stats": {
+    "total_rows_processed": 100,
+    "total_elapsed_s": 124.28,
+    "overall_throughput_rows_per_sec": 0.8,
+    "processing_time_ms": {
+      "mean": 2397.29,
+      "median": 1706.49,
+      "min": 1705.42,
+      "max": 3779.96,
+      "p95": 3779.96,
+      "stdev": 1197.43,
+      "count": 3
+    },
+    "rows_per_sec": {
+      "mean": 14.17,
+      "median": 13.2,
+      "min": 11.7,
+      "max": 17.6,
+      "p95": 17.6,
+      "stdev": 3.07,
+      "count": 3
+    },
+    "input_rows_per_batch": {
+      "mean": 33.33,
+      "median": 30,
+      "min": 20,
+      "max": 50,
+      "p95": 50,
+      "stdev": 15.28,
+      "count": 3
+    }
+  },
+  "per_batch_metrics": [
+    {
+      "batch_id": 0,
+      "timestamp": "2026-03-04T18:59:18.990498",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 0,
+      "elapsed_since_start_s": 2.71
+    },
+    {
+      "batch_id": 1,
+      "timestamp": "2026-03-04T18:59:49.208829",
+      "input_rows": 50,
+      "processing_time_ms": 3779.96,
+      "db_write_time_ms": 0,
+      "rows_per_sec": 13.2,
+      "is_empty": false,
+      "cumulative_rows": 50,
+      "elapsed_since_start_s": 32.92
+    },
+    {
+      "batch_id": 2,
+      "timestamp": "2026-03-04T18:59:52.100975",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 50,
+      "elapsed_since_start_s": 35.82
+    },
+    {
+      "batch_id": 3,
+      "timestamp": "2026-03-04T18:59:55.726470",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 50,
+      "elapsed_since_start_s": 39.44
+    },
+    {
+      "batch_id": 4,
+      "timestamp": "2026-03-04T19:00:02.322348",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 50,
+      "elapsed_since_start_s": 46.04
+    },
+    {
+      "batch_id": 5,
+      "timestamp": "2026-03-04T19:00:05.817979",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 50,
+      "elapsed_since_start_s": 49.53
+    },
+    {
+      "batch_id": 6,
+      "timestamp": "2026-03-04T19:00:47.050578",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 50,
+      "elapsed_since_start_s": 90.77
+    },
+    {
+      "batch_id": 7,
+      "timestamp": "2026-03-04T19:00:50.704479",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 50,
+      "elapsed_since_start_s": 94.42
+    },
+    {
+      "batch_id": 8,
+      "timestamp": "2026-03-04T19:01:07.026633",
+      "input_rows": 20,
+      "processing_time_ms": 1706.49,
+      "db_write_time_ms": 0,
+      "rows_per_sec": 11.7,
+      "is_empty": false,
+      "cumulative_rows": 70,
+      "elapsed_since_start_s": 110.74
+    },
+    {
+      "batch_id": 9,
+      "timestamp": "2026-03-04T19:01:10.622814",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 70,
+      "elapsed_since_start_s": 114.34
+    },
+    {
+      "batch_id": 10,
+      "timestamp": "2026-03-04T19:01:16.927274",
+      "input_rows": 30,
+      "processing_time_ms": 1705.42,
+      "db_write_time_ms": 0,
+      "rows_per_sec": 17.6,
+      "is_empty": false,
+      "cumulative_rows": 100,
+      "elapsed_since_start_s": 120.64
+    },
+    {
+      "batch_id": 11,
+      "timestamp": "2026-03-04T19:01:20.568626",
+      "input_rows": 0,
+      "processing_time_ms": 0,
+      "rows_per_sec": 0,
+      "is_empty": true,
+      "cumulative_rows": 100,
+      "elapsed_since_start_s": 124.28
+    }
+  ]
+}
