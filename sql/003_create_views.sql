@@ -306,3 +306,228 @@ WHERE c.gps_latitude IS NOT NULL
   AND c.gps_longitude IS NOT NULL;
 
 
+-- ══════════════════════════════════════════════
+-- SECTION 7: Analisis Harian (Daily Deep Dive)
+-- Dashboard section for non-technical users
+-- ══════════════════════════════════════════════
+
+-- ── Panel: Hourly timeline — violations per hour on a given date ──
+-- Simple aggregation, filter by date in Grafana query
+DROP VIEW IF EXISTS vw_daily_hourly_timeline;
+CREATE OR REPLACE VIEW vw_daily_hourly_timeline AS
+SELECT
+    date,
+    ((date + make_interval(hours => hour)) AT TIME ZONE 'Asia/Jakarta') AS time,
+    hour                                                AS jam,
+    COUNT(*)                                            AS pelanggaran,
+    ROUND(AVG(confidence)::numeric, 3)                  AS avg_confidence,
+    ROUND(AVG(processing_latency_ms)::numeric, 1)       AS avg_latency_ms
+FROM fact_violations
+GROUP BY date, hour
+ORDER BY date, hour;
+
+
+-- ── Panel: 15-minute breakdown — granular intraday pattern ──
+-- Shows violations in 15-min slots to reveal peak windows
+DROP VIEW IF EXISTS vw_daily_15min_breakdown;
+CREATE OR REPLACE VIEW vw_daily_15min_breakdown AS
+WITH time_slots AS (
+    SELECT
+        d.date,
+        h.hour,
+        q.minute
+    FROM (SELECT DISTINCT date FROM fact_violations) d
+    CROSS JOIN generate_series(0, 23) AS h(hour)
+    CROSS JOIN (VALUES (0), (15), (30), (45)) AS q(minute)
+),
+agg_data AS (
+    SELECT
+        date,
+        hour,
+        (FLOOR(minute / 15.0) * 15)::int AS minute,
+        COUNT(*) AS pelanggaran,
+        ROUND(AVG(confidence)::numeric, 3) AS avg_confidence
+    FROM fact_violations
+    GROUP BY date, hour, (FLOOR(minute / 15.0) * 15)::int
+)
+SELECT
+    ts.date,
+    ((ts.date + make_interval(hours => ts.hour, mins => ts.minute)) AT TIME ZONE 'Asia/Jakarta') AS time,
+    lpad(ts.hour::text, 2, '0') || ':' || lpad(ts.minute::text, 2, '0') AS slot_waktu,
+    ts.hour * 4 + (ts.minute / 15) AS slot_order,
+    COALESCE(ad.pelanggaran, 0) AS pelanggaran,
+    COALESCE(ad.avg_confidence, 0) AS avg_confidence
+FROM time_slots ts
+LEFT JOIN agg_data ad
+    ON ts.date = ad.date AND ts.hour = ad.hour AND ts.minute = ad.minute
+ORDER BY ts.date, ts.hour, ts.minute;
+
+
+-- ── Panel: Period comparison — Pagi vs Siang vs Sore stats ──
+-- Aggregated per time_period with rank and percentage
+CREATE OR REPLACE VIEW vw_daily_period_stats AS
+SELECT
+    date,
+    CASE time_period
+        WHEN 'pagi'  THEN 'Pagi (05–10)'
+        WHEN 'siang' THEN 'Siang (11–14)'
+        WHEN 'sore'  THEN 'Sore (15–17)'
+        WHEN 'malam' THEN 'Malam (18–04)'
+    END                                                         AS periode,
+    time_period                                                 AS period_key,
+    COUNT(*)                                                    AS jumlah,
+    ROUND(COUNT(*) * 100.0
+        / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY date), 0), 1) AS persentase,
+    ROUND(AVG(confidence)::numeric, 3)                          AS avg_confidence,
+    ROUND(AVG(processing_latency_ms)::numeric, 1)               AS avg_latency_ms,
+    MODE() WITHIN GROUP (ORDER BY hour)                         AS jam_puncak_periode
+FROM fact_violations
+GROUP BY date, time_period
+ORDER BY date, CASE time_period
+    WHEN 'pagi'  THEN 1
+    WHEN 'siang' THEN 2
+    WHEN 'sore'  THEN 3
+    WHEN 'malam' THEN 4
+END;
+
+
+-- ── Panel: Peak hour analysis — identify and rank top hours ──
+-- Top hours with percentage contribution and quality metrics
+CREATE OR REPLACE VIEW vw_daily_peak_analysis AS
+SELECT
+    date,
+    lpad(hour::text, 2, '0') || ':00'                          AS jam,
+    COUNT(*)                                                    AS jumlah,
+    ROUND(COUNT(*) * 100.0
+        / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY date), 0), 1) AS kontribusi_pct,
+    ROUND(AVG(confidence)::numeric, 3)                          AS avg_confidence,
+    ROUND(AVG(processing_latency_ms)::numeric, 1)               AS avg_latency_ms,
+    time_period                                                 AS periode,
+    ROW_NUMBER() OVER (PARTITION BY date ORDER BY COUNT(*) DESC) AS ranking
+FROM fact_violations
+GROUP BY date, hour, time_period
+ORDER BY date, COUNT(*) DESC;
+
+
+-- ── Panel: Cumulative count — running total through the day ──
+-- Shows how violations accumulate hour by hour
+CREATE OR REPLACE VIEW vw_daily_cumulative AS
+SELECT
+    date,
+    lpad(hour::text, 2, '0') || ':00'                          AS jam,
+    COUNT(*)                                                    AS pelanggaran_jam_ini,
+    SUM(COUNT(*)) OVER (PARTITION BY date ORDER BY hour)        AS total_kumulatif,
+    ROUND(
+        SUM(COUNT(*)) OVER (PARTITION BY date ORDER BY hour) * 100.0
+        / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY date), 0)
+    , 1)                                                        AS persen_kumulatif
+FROM fact_violations
+GROUP BY date, hour
+ORDER BY date, hour;
+
+
+-- ── Panel: Confidence & latency trend by hour ──
+-- Reveals if model quality degrades during peak hours
+CREATE OR REPLACE VIEW vw_daily_confidence_latency_trend AS
+SELECT
+    date,
+    lpad(hour::text, 2, '0') || ':00'                          AS jam,
+    hour,
+    COUNT(*)                                                    AS jumlah,
+    ROUND(AVG(confidence)::numeric, 3)                          AS avg_confidence,
+    ROUND(AVG(processing_latency_ms)::numeric, 1)               AS avg_latency_ms,
+    ROUND(MIN(confidence)::numeric, 3)                          AS min_confidence,
+    ROUND(MAX(confidence)::numeric, 3)                          AS max_confidence,
+    ROUND(MIN(processing_latency_ms)::numeric, 1)               AS min_latency_ms,
+    ROUND(MAX(processing_latency_ms)::numeric, 1)               AS max_latency_ms
+FROM fact_violations
+GROUP BY date, hour
+ORDER BY date, hour;
+
+
+-- ── Panel: Daily narrative — auto-generated summary text ──
+-- Produces a human-readable HTML summary for Grafana Text panel
+DROP VIEW IF EXISTS vw_daily_narrative;
+CREATE OR REPLACE VIEW vw_daily_narrative AS
+SELECT
+    date,
+    to_char(date, 'Day, DD Month YYYY')                         AS tanggal_lengkap,
+    COUNT(*)                                                    AS total_pelanggaran,
+    (ARRAY_AGG(hour ORDER BY cnt DESC))[1]                      AS jam_puncak,
+    MAX(cnt)                                                    AS pelanggaran_di_jam_puncak,
+    (ARRAY_AGG(time_period ORDER BY cnt_period DESC))[1]        AS periode_tersibuk,
+    MAX(cnt_period)                                             AS pelanggaran_di_periode_tersibuk,
+    ROUND(AVG(confidence)::numeric, 3)                          AS avg_confidence,
+    ROUND(AVG(processing_latency_ms)::numeric, 1)               AS avg_latency_ms,
+    COUNT(evidence_image_url)                                   AS total_bukti_foto,
+    -- Average gap between consecutive violations (minutes)
+    ROUND(
+        EXTRACT(EPOCH FROM (MAX(created_at) - MIN(created_at)))
+        / NULLIF(COUNT(*) - 1, 0) / 60.0
+    , 1)                                                        AS rata_rata_jeda_menit
+FROM (
+    SELECT f.*,
+           COUNT(*) OVER (PARTITION BY date, hour) AS cnt,
+           COUNT(*) OVER (PARTITION BY date, time_period) AS cnt_period
+    FROM fact_violations f
+) sub
+GROUP BY date;
+
+
+-- ── Panel: Intraday heatmap — hour × quarter grid ──
+-- Table-style heatmap: rows = hours, columns = :00/:15/:30/:45
+-- Color cells by violation count to reveal peak windows
+CREATE OR REPLACE VIEW vw_daily_intraday_heatmap AS
+SELECT
+    agg.date                                                            AS date,
+    h.hour                                                              AS "Jam",
+    COALESCE(SUM(CASE WHEN q.q = 0 THEN agg.cnt END), 0)               AS ":00",
+    COALESCE(SUM(CASE WHEN q.q = 1 THEN agg.cnt END), 0)               AS ":15",
+    COALESCE(SUM(CASE WHEN q.q = 2 THEN agg.cnt END), 0)               AS ":30",
+    COALESCE(SUM(CASE WHEN q.q = 3 THEN agg.cnt END), 0)               AS ":45",
+    COALESCE(SUM(agg.cnt), 0)                                           AS "Total"
+FROM generate_series(0, 23) AS h(hour)
+CROSS JOIN generate_series(0, 3) AS q(q)
+LEFT JOIN (
+    SELECT
+        date,
+        hour,
+        FLOOR(minute / 15.0)::int AS quarter,
+        COUNT(*) AS cnt
+    FROM fact_violations
+    GROUP BY date, hour, FLOOR(minute / 15.0)
+) agg ON agg.hour = h.hour AND agg.quarter = q.q
+GROUP BY agg.date, h.hour
+ORDER BY h.hour;
+
+
+-- ── Panel: Daily geomap — camera markers filtered by date ──
+-- Same as vw_camera_geomap but with date filter for daily analysis
+CREATE OR REPLACE VIEW vw_daily_camera_geomap AS
+SELECT
+    c.camera_id,
+    c.camera_name,
+    c.location_description,
+    c.gps_latitude                                      AS latitude,
+    c.gps_longitude                                     AS longitude,
+    f.date,
+    COALESCE(COUNT(f.violation_pk), 0)                  AS total_violations,
+    COALESCE(ROUND(AVG(f.confidence)::numeric, 3), 0)   AS avg_confidence,
+    COALESCE(ROUND(AVG(f.processing_latency_ms)::numeric, 1), 0) AS avg_latency_ms,
+    CASE
+        WHEN COUNT(f.violation_pk) >= 50  THEN 'Tinggi'
+        WHEN COUNT(f.violation_pk) >= 20  THEN 'Sedang'
+        WHEN COUNT(f.violation_pk) >= 1   THEN 'Rendah'
+        ELSE 'Aman'
+    END                                                 AS risk_level,
+    MODE() WITHIN GROUP (ORDER BY f.hour)               AS peak_hour,
+    MODE() WITHIN GROUP (ORDER BY f.time_period)        AS peak_period,
+    MIN(f.created_at)                                   AS first_violation,
+    MAX(f.created_at)                                   AS last_violation
+FROM dim_camera c
+LEFT JOIN fact_violations f ON f.camera_fk = c.camera_pk
+WHERE c.gps_latitude IS NOT NULL
+  AND c.gps_longitude IS NOT NULL
+GROUP BY c.camera_pk, c.camera_id, c.camera_name, c.location_description,
+         c.gps_latitude, c.gps_longitude, f.date;
+

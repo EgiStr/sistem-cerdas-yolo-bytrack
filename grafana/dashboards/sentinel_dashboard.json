@@ -18,7 +18,7 @@
         "y": 0
       },
       "id": 100,
-      "title": "📊 KPI Overview",
+      "title": "KPI Overview",
       "type": "row"
     },
     {
@@ -196,7 +196,7 @@
           "refId": "A"
         }
       ],
-      "title": "⚡ Avg Latency",
+      "title": "Avg Latency",
       "type": "stat"
     },
     {
@@ -246,7 +246,7 @@
           "refId": "A"
         }
       ],
-      "title": "📈 Total Pelanggaran (All Time)",
+      "title": "Total Pelanggaran (All Time)",
       "type": "stat"
     },
     {
@@ -258,7 +258,7 @@
         "y": 5
       },
       "id": 101,
-      "title": "📈 Tren & Distribusi",
+      "title": "Tren & Distribusi",
       "type": "row"
     },
     {
@@ -302,7 +302,7 @@
           "refId": "A"
         }
       ],
-      "title": "📊 Tren Pelanggaran Harian",
+      "title": "Tren Pelanggaran Harian",
       "type": "timeseries"
     },
     {
@@ -343,7 +343,7 @@
           "refId": "A"
         }
       ],
-      "title": "📍 Distribusi per Kamera",
+      "title": "Distribusi per Kamera",
       "type": "barchart"
     },
     {
@@ -355,7 +355,7 @@
         "y": 14
       },
       "id": 102,
-      "title": "📅 Pola Pelanggaran",
+      "title": "Pola Pelanggaran",
       "type": "row"
     },
     {
@@ -461,7 +461,7 @@
           "refId": "A"
         }
       ],
-      "title": "📅 Grid: Jam × Hari",
+      "title": "Grid: Jam × Hari",
       "description": "Heatmap tabular: baris = jam (0-23), kolom = hari. Warna makin merah = makin banyak pelanggaran. Identifikasi pola waktu rawan.",
       "type": "table"
     },
@@ -518,7 +518,7 @@
           "refId": "A"
         }
       ],
-      "title": "🕐 Distribusi Waktu",
+      "title": "Distribusi Waktu",
       "description": "Proporsi pelanggaran berdasarkan periode: Pagi (06-11), Siang (11-15), Sore (15-18), Malam (18-06).",
       "type": "piechart"
     },
@@ -595,7 +595,7 @@
           "refId": "A"
         }
       ],
-      "title": "📊 Pelanggaran per Jam (0-23)",
+      "title": "Pelanggaran per Jam (0-23)",
       "description": "Distribusi jumlah pelanggaran per jam dengan overlay confidence. Identifikasi jam puncak untuk penempatan petugas keamanan.",
       "type": "barchart"
     },
@@ -637,7 +637,7 @@
           "refId": "A"
         }
       ],
-      "title": "🎯 Distribusi Confidence Model",
+      "title": "Distribusi Confidence Model",
       "description": "Histogram confidence score YOLOv8. Semakin ke kanan = model semakin yakin. Evaluasi kualitas deteksi.",
       "type": "barchart"
     },
@@ -650,7 +650,7 @@
         "y": 33
       },
       "id": 104,
-      "title": "🎯 Analisis Tipe & Lokasi",
+      "title": "Analisis Tipe & Lokasi",
       "type": "row"
     },
     {
@@ -706,7 +706,7 @@
           "refId": "A"
         }
       ],
-      "title": "⚠️ Distribusi Tipe Pelanggaran",
+      "title": "Distribusi Tipe Pelanggaran",
       "description": "Proporsi pelanggaran per tipe dari dim_violation_type. Format pivoted sama seperti distribusi waktu.",
       "type": "piechart"
     },
@@ -814,7 +814,7 @@
           "refId": "A"
         }
       ],
-      "title": "🗺️ Peta Lokasi Kamera ITERA",
+      "title": "Peta Lokasi Kamera ITERA",
       "description": "Marker size = jumlah pelanggaran. Tooltip: risk level, jam puncak, periode dominan.",
       "type": "geomap"
     },
@@ -895,7 +895,7 @@
                       "Tinggi": {
                         "color": "red",
                         "index": 0,
-                        "text": "🔴 Tinggi"
+                        "text": "Tinggi"
                       }
                     }
                   },
@@ -905,7 +905,7 @@
                       "Sedang": {
                         "color": "orange",
                         "index": 1,
-                        "text": "🟡 Sedang"
+                        "text": "Sedang"
                       }
                     }
                   },
@@ -915,7 +915,7 @@
                       "Rendah": {
                         "color": "green",
                         "index": 2,
-                        "text": "🟢 Rendah"
+                        "text": " 🟢 Rendah"
                       }
                     }
                   }
@@ -1048,7 +1048,7 @@
                       "Tinggi": {
                         "color": "red",
                         "index": 0,
-                        "text": "🔴 Tinggi"
+                        "text": "Tinggi"
                       }
                     }
                   },
@@ -1058,7 +1058,7 @@
                       "Sedang": {
                         "color": "orange",
                         "index": 1,
-                        "text": "🟡 Sedang"
+                        "text": "Sedang"
                       }
                     }
                   },
@@ -1068,7 +1068,7 @@
                       "Rendah": {
                         "color": "yellow",
                         "index": 2,
-                        "text": "🟢 Rendah"
+                        "text": "Rendah"
                       }
                     }
                   },
@@ -1078,7 +1078,7 @@
                       "Aman": {
                         "color": "green",
                         "index": 3,
-                        "text": "✅ Aman"
+                        "text": "Aman"
                       }
                     }
                   }
@@ -1210,7 +1210,7 @@
           "refId": "A"
         }
       ],
-      "title": "📊 Detail Kamera — Risk Analysis",
+      "title": "Detail Kamera — Risk Analysis",
       "description": "Analisis risiko per kamera: total pelanggaran, jam puncak, periode dominan, level risiko otomatis.",
       "type": "table"
     },
@@ -1222,8 +1222,1402 @@
         "x": 0,
         "y": 50
       },
+      "id": 200,
+      "title": "Analisis Harian — Deep Dive Satu Hari",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 51
+      },
+      "id": 201,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^total_pelanggaran$/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT total_pelanggaran, jam_puncak, periode_tersibuk, rata_rata_jeda_menit, avg_confidence, total_bukti_foto FROM vw_daily_narrative WHERE date = '$selected_date'::date;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Total Pelanggaran",
+      "description": "Jumlah seluruh pelanggaran yang terdeteksi pada tanggal yang dipilih.",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "super-light-orange",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "dark-red",
+                "value": 15
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "8": {
+                  "text": "08:00",
+                  "index": 0
+                },
+                "9": {
+                  "text": "09:00",
+                  "index": 1
+                },
+                "10": {
+                  "text": "10:00",
+                  "index": 2
+                },
+                "11": {
+                  "text": "11:00",
+                  "index": 3
+                },
+                "12": {
+                  "text": "12:00",
+                  "index": 4
+                },
+                "13": {
+                  "text": "13:00",
+                  "index": 5
+                },
+                "14": {
+                  "text": "14:00",
+                  "index": 6
+                },
+                "15": {
+                  "text": "15:00",
+                  "index": 7
+                },
+                "16": {
+                  "text": "16:00",
+                  "index": 8
+                },
+                "17": {
+                  "text": "17:00",
+                  "index": 9
+                },
+                "7": {
+                  "text": "07:00",
+                  "index": 10
+                }
+              }
+            }
+          ]
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 51
+      },
+      "id": 202,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^jam_puncak$/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT jam_puncak, pelanggaran_di_jam_puncak FROM vw_daily_narrative WHERE date = '$selected_date'::date;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Jam Paling Ramai",
+      "description": "Jam dengan jumlah pelanggaran tertinggi pada hari itu. Ini adalah waktu dimana pengendara paling banyak melanggar.",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "light-purple",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 51
+      },
+      "id": 203,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^periode_tersibuk$/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT periode_tersibuk, pelanggaran_di_periode_tersibuk FROM vw_daily_narrative WHERE date = '$selected_date'::date;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Periode Tersibuk",
+      "description": "Periode waktu (Pagi/Siang/Sore) dengan pelanggaran terbanyak. Berguna untuk menentukan jadwal pengawasan.",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "",
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "m",
+          "thresholds": {
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "green",
+                "value": 15
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 51
+      },
+      "id": 204,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^rata_rata_jeda_menit$/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT rata_rata_jeda_menit FROM vw_daily_narrative WHERE date = '$selected_date'::date;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Rata-rata Jeda",
+      "description": "Rata-rata jarak waktu antar pelanggaran (dalam menit). Semakin kecil = semakin sering terjadi pelanggaran.",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 30,
+            "pointSize": 5,
+            "showPoints": "always",
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "spanNulls": false,
+            "gradientMode": "opacity"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pelanggaran"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF6347"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 55
+      },
+      "id": 205,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT time AS \"time\", pelanggaran AS \"Pelanggaran\" FROM vw_daily_15min_breakdown WHERE date = '$selected_date'::date ORDER BY time;",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "title": "Dinamika Pelanggaran per 15 Menit",
+      "description": "Grafik time series menunjukkan lonjakan pelanggaran dalam interval 15 menit sepanjang hari. Puncak tajam menandai jam-jam rawan.",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 55
+      },
+      "id": 206,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "pieType": "donut",
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "displayLabels": [
+          "name",
+          "percent"
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT periode AS \"Periode\", jumlah AS \"Jumlah\" FROM vw_daily_period_stats WHERE date = '$selected_date'::date ORDER BY CASE period_key WHEN 'pagi' THEN 1 WHEN 'siang' THEN 2 WHEN 'sore' THEN 3 WHEN 'malam' THEN 4 END;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "rowsToFields",
+          "options": {
+            "nameField": "Periode",
+            "valueField": "Jumlah"
+          }
+        }
+      ],
+      "title": "Komposisi Pagi / Siang / Sore",
+      "description": "Berapa persen pelanggaran terjadi di pagi hari, siang, dan sore? Donut chart ini membandingkan proporsi tiap periode. Periode terbesar perlu pengawasan ekstra.",
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-blues"
+          },
+          "custom": {
+            "lineWidth": 3,
+            "fillOpacity": 25,
+            "pointSize": 6,
+            "showPoints": "always",
+            "drawStyle": "line",
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pelanggaran"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 20
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 64
+      },
+      "id": 207,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT jam AS \"Jam\", total_kumulatif AS \"Total Kumulatif\", pelanggaran_jam_ini AS \"Pelanggaran Jam Ini\" FROM vw_daily_cumulative WHERE date = '$selected_date'::date ORDER BY jam;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Akumulasi Pelanggaran Sepanjang Hari",
+      "description": "Garis ini menunjukkan total pelanggaran yang sudah terjadi dari jam ke jam. Semakin curam kenaikannya, semakin cepat pelanggaran bertambah. Titik di mana garis mulai mendatar menandakan aktivitas mereda.",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Jumlah"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "super-light-yellow",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 10
+                    },
+                    {
+                      "color": "dark-red",
+                      "value": 20
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kontribusi (%)"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 10
+                    },
+                    {
+                      "color": "red",
+                      "value": 20
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg Confidence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg Latency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 64
+      },
+      "id": 208,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Jumlah",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "date": true,
+              "periode": true,
+              "ranking": true
+            },
+            "renameByName": {
+              "jam": "Jam",
+              "jumlah": "Jumlah",
+              "kontribusi_pct": "Kontribusi (%)",
+              "avg_confidence": "Avg Confidence",
+              "avg_latency_ms": "Avg Latency"
+            },
+            "indexByName": {
+              "jam": 0,
+              "jumlah": 1,
+              "kontribusi_pct": 2,
+              "avg_confidence": 3,
+              "avg_latency_ms": 4
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT jam, jumlah, kontribusi_pct, avg_confidence, avg_latency_ms, periode, ranking FROM vw_daily_peak_analysis WHERE date = '$selected_date'::date AND ranking <= 5 ORDER BY ranking;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Top 5 Jam Tersibuk",
+      "description": "Lima jam dengan pelanggaran terbanyak, lengkap dengan kontribusi persentase dari total hari itu. Gauge hijau-kuning-merah menunjukkan seberapa dominan jam tersebut.",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "pointSize": 5,
+            "showPoints": "always",
+            "drawStyle": "line",
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg Confidence"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Min Confidence"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Jumlah Pelanggaran"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 30
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 72
+      },
+      "id": 209,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "min"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT jam AS \"Jam\", avg_confidence AS \"Avg Confidence\", min_confidence AS \"Min Confidence\", jumlah AS \"Jumlah Pelanggaran\" FROM vw_daily_confidence_latency_trend WHERE date = '$selected_date'::date ORDER BY hour;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Apakah AI Kurang Yakin Saat Sibuk?",
+      "description": "Grafik ini membandingkan tingkat keyakinan AI (confidence) dengan jumlah pelanggaran per jam. Jika confidence turun saat jumlah tinggi, artinya kamera kesulitan mendeteksi karena banyak pengendara.",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "pointSize": 5,
+            "showPoints": "always",
+            "drawStyle": "line",
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg Latency (ms)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Max Latency (ms)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Jumlah Pelanggaran"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 30
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 72
+      },
+      "id": 210,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT jam AS \"Jam\", avg_latency_ms AS \"Avg Latency (ms)\", max_latency_ms AS \"Max Latency (ms)\", jumlah AS \"Jumlah Pelanggaran\" FROM vw_daily_confidence_latency_trend WHERE date = '$selected_date'::date ORDER BY hour;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "⚡ Apakah Sistem Melambat Saat Sibuk?",
+      "description": "Grafik ini membandingkan kecepatan pemrosesan (latency) dengan jumlah pelanggaran. Jika latency naik saat jam sibuk, artinya sistem perlu optimasi. Latency rendah = deteksi cepat.",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "persentase"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 30
+                    },
+                    {
+                      "color": "red",
+                      "value": 40
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg_confidence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg_latency_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 80
+      },
+      "id": 211,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "fields": [
+            "jumlah"
+          ]
+        },
+        "sortBy": [
+          {
+            "displayName": "jumlah",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "date": true,
+              "period_key": true
+            },
+            "renameByName": {
+              "periode": "Periode",
+              "jumlah": "Jumlah Pelanggaran",
+              "persentase": "Proporsi (%)",
+              "avg_confidence": "Keyakinan AI",
+              "avg_latency_ms": "Kecepatan Deteksi",
+              "jam_puncak_periode": "Jam Puncak"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT * FROM vw_daily_period_stats WHERE date = '$selected_date'::date;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Perbandingan Detail Periode Waktu",
+      "description": "Tabel ini membandingkan tiap periode waktu secara detail: jumlah pelanggaran, persentase, keyakinan AI, dan kecepatan deteksi. Periode dengan gauge merah perlu perhatian khusus.",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "#1a1a2e",
+                "value": null
+              },
+              {
+                "color": "#2d6a4f",
+                "value": 1
+              },
+              {
+                "color": "#74c69d",
+                "value": 3
+              },
+              {
+                "color": "#f9c74f",
+                "value": 5
+              },
+              {
+                "color": "#f8961e",
+                "value": 10
+              },
+              {
+                "color": "#e63946",
+                "value": 15
+              }
+            ]
+          },
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "color-background",
+              "mode": "basic"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Jam"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 86
+      },
+      "id": 213,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Jam",
+            "desc": false
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT \"Jam\", \":00\", \":15\", \":30\", \":45\", \"Total\" FROM vw_daily_intraday_heatmap WHERE date = '$selected_date'::date ORDER BY \"Jam\";",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Peta Panas: Jam x Kuartal 15 Menit",
+      "description": "Heatmap intraday menunjukkan 'zona panas' pelanggaran dalam satu hari. Baris = jam, kolom = slot 15 menit (:00, :15, :30, :45). Warna merah menunjukkan lonjakan pelanggaran — misalnya peak window 14:45-15:15.",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "sentinel-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {}
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 86
+      },
+      "id": 214,
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": -5.359,
+          "lon": 105.316,
+          "zoom": 16
+        },
+        "basemap": {
+          "config": {},
+          "name": "Layer 0",
+          "type": "default"
+        },
+        "layers": [
+          {
+            "config": {
+              "showLegend": true,
+              "style": {
+                "color": {
+                  "field": "total_violations",
+                  "fixed": "dark-red"
+                },
+                "opacity": 0.8,
+                "rotation": {
+                  "fixed": 0,
+                  "max": 360,
+                  "min": -360,
+                  "mode": "fixed"
+                },
+                "size": {
+                  "field": "total_violations",
+                  "fixed": 10,
+                  "max": 30,
+                  "min": 8
+                },
+                "symbol": {
+                  "fixed": "img/icons/marker/circle.svg",
+                  "mode": "fixed"
+                },
+                "symbolAlign": {
+                  "horizontal": "center",
+                  "vertical": "center"
+                },
+                "text": {
+                  "field": "camera_name",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "textConfig": {
+                  "fontSize": 12,
+                  "offsetX": 0,
+                  "offsetY": -18,
+                  "textAlign": "center",
+                  "textBaseline": "bottom"
+                }
+              }
+            },
+            "location": {
+              "latitude": "latitude",
+              "longitude": "longitude",
+              "mode": "coords"
+            },
+            "name": "Kamera ITERA",
+            "tooltip": true,
+            "type": "markers"
+          }
+        ],
+        "controls": {
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showDebug": false,
+          "showMeasure": false,
+          "showScale": true,
+          "showZoom": true
+        },
+        "tooltip": {
+          "mode": "details"
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "date": true,
+              "camera_id": true
+            },
+            "renameByName": {
+              "camera_name": "Kamera",
+              "location_description": "Lokasi",
+              "total_violations": "Pelanggaran Hari Ini",
+              "avg_confidence": "Avg Confidence",
+              "avg_latency_ms": "Avg Latency",
+              "risk_level": "Risk Level",
+              "peak_hour": "Jam Puncak",
+              "peak_period": "Periode Puncak",
+              "first_violation": "Pertama",
+              "last_violation": "Terakhir"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "sentinel-postgres"
+          },
+          "rawSql": "SELECT * FROM vw_daily_camera_geomap WHERE date = '$selected_date'::date;",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Peta Risiko Kamera Hari Ini",
+      "description": "Peta lokasi kamera dengan data pelanggaran pada tanggal yang dipilih. Ukuran marker menunjukkan jumlah pelanggaran. Tooltip menampilkan detail: risk level, jam puncak, dan confidence hari itu.",
+      "type": "geomap"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 96
+      },
       "id": 103,
-      "title": "📋 Log Detail",
+      "title": "Log Detail",
       "type": "row"
     },
     {
@@ -1235,7 +2629,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 51
+        "y": 97
       },
       "id": 9,
       "options": {
@@ -1302,7 +2696,7 @@
           "refId": "A"
         }
       ],
-      "title": "📋 100 Pelanggaran Terakhir",
+      "title": "100 Pelanggaran Terakhir",
       "type": "table"
     }
   ],
@@ -1314,7 +2708,24 @@
     "safety"
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "sentinel-postgres"
+        },
+        "definition": "SELECT DISTINCT to_char(date, 'YYYY-MM-DD') AS __text, to_char(date, 'YYYY-MM-DD') AS __value FROM fact_violations ORDER BY 1 DESC;",
+        "name": "selected_date",
+        "label": "Pilih Tanggal",
+        "query": "SELECT DISTINCT to_char(date, 'YYYY-MM-DD') AS __text, to_char(date, 'YYYY-MM-DD') AS __value FROM fact_violations ORDER BY 1 DESC;",
+        "refresh": 2,
+        "type": "query",
+        "includeAll": false,
+        "multi": false,
+        "sort": 2
+      }
+    ]
   },
   "time": {
     "from": "now-7d",

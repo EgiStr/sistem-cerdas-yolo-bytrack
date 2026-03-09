@@ -82,17 +82,14 @@ class ViolationDetector:
     - Each track_id emits at most one violation event (deduplication)
     """
 
-    # Class IDs (match model: {0: DRIVER_HELMET, 1: DRIVER_NO_HELMET, 2: MOTORCYCLE})
-    # ⚠️ TESTING MODE: Swapped — HELMET treated as violation to generate more events
-    HELMET = 0       # DRIVER_NO_HELMET (original: 0)
-    NO_HELMET = 1    # DRIVER_HELMET as violation trigger (original: 1)
-    MOTORBIKE = 2    # MOTORCYCLE
+    # Class IDs — must match model output: {0: DRIVER_HELMET, 1: DRIVER_NO_HELMET, 2: MOTORCYCLE}
+    HELMET = 0       # DRIVER_HELMET (class_id 0)
+    NO_HELMET = 1    # DRIVER_NO_HELMET (class_id 1) — violation trigger
+    MOTORBIKE = 2    # MOTORCYCLE (class_id 2)
 
     # Mapping class_id → dim_violation_type.type_code
-    # Tambah entry baru di sini saat ada tipe pelanggaran baru di model/DB
     VIOLATION_TYPE_MAP: dict[int, str] = {
-        0: "no_helmet",   # TESTING: DRIVER_HELMET as violation trigger
-        1: "no_helmet",   # PRODUCTION: DRIVER_NO_HELMET
+        1: "no_helmet",   # DRIVER_NO_HELMET
     }
 
     def __init__(
@@ -101,13 +98,16 @@ class ViolationDetector:
         iou_threshold: float | None = None,
         camera_id: str | None = None,
         patience_frames: int | None = None,
+        min_confidence: float | None = None,
     ):
         self.confirm_frames = confirm_frames or settings.violation_confirm_frames
         self.iou_threshold = iou_threshold or settings.association_iou_threshold
         self.camera_id = camera_id or settings.camera_id
         # Patience for transient occlusion (grace frames before resetting streak)
-        # Higher = more tolerant of intermittent detection gaps on slow devices
         self.patience_frames = patience_frames or settings.violation_patience_frames
+        # Minimum confidence for NO_HELMET to count towards violation streak.
+        # Separate from model_confidence (kept low for ByteTrack two-tier matching).
+        self.min_confidence = min_confidence if min_confidence is not None else settings.violation_min_confidence
 
         # State tracking: track_id -> consecutive NoHelmet frame count
         self._no_helmet_streak: dict[int, int] = defaultdict(int)
@@ -123,6 +123,7 @@ class ViolationDetector:
 
         logger.info(
             f"ViolationDetector: confirm_frames={self.confirm_frames}, "
+            f"min_confidence={self.min_confidence}, "
             f"iou_threshold={self.iou_threshold}, camera_id={self.camera_id}"
         )
 
@@ -175,6 +176,12 @@ class ViolationDetector:
             nh_confidence = confidences[nh_idx]
 
             if nh_track_id is None:
+                continue
+
+            # Skip low-confidence NO_HELMET detections (prevents model flickering
+            # from causing false violations on helmet-wearing riders).
+            # ByteTrack still tracks these objects; only violation logic ignores them.
+            if nh_confidence < self.min_confidence:
                 continue
 
             # Skip if this track already generated a violation

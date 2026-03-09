@@ -82,7 +82,14 @@ class Settings(BaseSettings):
     )
 
     # --- Violation Logic ---
-    violation_confirm_frames: int = Field(default=3, ge=1)
+    violation_confirm_frames: int = Field(default=5, ge=1)
+    violation_min_confidence: float = Field(
+        default=0.5, ge=0.0, le=1.0,
+        description="Minimum confidence for NO_HELMET detections to count towards "
+                    "violation streak. Separate from model_confidence (which is low "
+                    "for ByteTrack). Prevents low-confidence flickering from causing "
+                    "false violations on helmet-wearing riders."
+    )
     violation_patience_frames: int = Field(
         default=2, ge=1,
         description="Grace frames before resetting no-helmet streak. "
