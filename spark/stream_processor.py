@@ -1,7 +1,7 @@
 """
 Spark Structured Streaming Processor
 
-Consumes violation events from Kafka, deduplicates by track_id
+Consumes violation events from Kafka, deduplicates by event_id
 within a time window, enriches with time dimensions, and writes
 to PostgreSQL (Supabase) Star Schema.
 
@@ -12,8 +12,6 @@ Usage:
 """
 
 import os
-import sys
-from datetime import datetime
 
 from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql import functions as F
@@ -55,6 +53,20 @@ DB_PASSWORD = os.getenv("SUPABASE_DB_PASSWORD", "localpassword")
 SSL_MODE = "disable" if DB_HOST in ("localhost", "postgres") else "require"
 JDBC_URL = f"jdbc:postgresql://{DB_HOST}:{DB_PORT}/{DB_NAME}?sslmode={SSL_MODE}&prepareThreshold=0"
 CHECKPOINT_DIR = os.getenv("SPARK_CHECKPOINT_DIR", "/tmp/sentinel-checkpoints")
+FACT_STAGE_TABLE = "fact_violations_stage"
+FACT_UPSERT_QUERY = "(SELECT upsert_fact_violations_stage() AS inserted_count) AS upsert_result"
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    """Parse boolean environment flags with a safe default."""
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+RESET_CHECKPOINT_ON_START = _env_bool("SPARK_RESET_CHECKPOINT_ON_START", False)
+SPARK_SESSION_TIMEZONE = os.getenv("SPARK_SESSION_TIMEZONE", "Asia/Jakarta")
 
 # ─── Event Schema ──────────────────────────────────────────────
 EVENT_SCHEMA = StructType([
@@ -82,6 +94,7 @@ def create_spark_session() -> SparkSession:
         .master(os.getenv("SPARK_MASTER", "local[2]"))
         .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "2g"))
         .config("spark.sql.shuffle.partitions", "4")
+        .config("spark.sql.session.timeZone", SPARK_SESSION_TIMEZONE)
         .config("spark.sql.streaming.forceDeleteTempCheckpointLocation", "true")
         .getOrCreate()
     )
@@ -150,15 +163,15 @@ def enrich_with_time_dimensions(df: DataFrame) -> DataFrame:
 
 def deduplicate_events(df: DataFrame) -> DataFrame:
     """
-    Deduplicate events by (track_id, camera_id) within a 30-second window.
+    Deduplicate events by event_id within a 30-second watermark window.
 
     Uses watermark to handle late-arriving events and dropDuplicates
-    for exactly-once semantics per track per camera.
+    for idempotent stream-side deduplication.
     """
     deduped = (
         df
         .withWatermark("event_timestamp", "30 seconds")
-        .dropDuplicatesWithinWatermark(["track_id", "camera_id"])
+        .dropDuplicatesWithinWatermark(["event_id"])
     )
 
     return deduped
@@ -258,6 +271,8 @@ def write_to_postgres(batch_df: DataFrame, batch_id: int):
             "left",
         )
         .select(
+            # Event identity (idempotent sink key)
+            batch_df["event_id"],
             # Star Schema foreign keys (Gambar 3.2)
             F.col("time_id").alias("timestamp_fk"),
             F.col("camera_pk").alias("camera_fk"),
@@ -286,15 +301,44 @@ def write_to_postgres(batch_df: DataFrame, batch_id: int):
         )
     )
 
-    # ── 4. Write to fact_violations ───────────────────────────
+    # Drop rows that failed FK resolution and deduplicate within this batch.
+    fact_df = (
+        fact_df
+        .filter(
+            F.col("event_id").isNotNull()
+            & F.col("timestamp_fk").isNotNull()
+            & F.col("camera_fk").isNotNull()
+            & F.col("violation_type_fk").isNotNull()
+        )
+        .dropDuplicates(["event_id"])
+    )
+
+    if fact_df.isEmpty():
+        print(f"[Batch {batch_id}] Skipped (no valid rows after FK resolution)")
+        return
+
+    # ── 4. Stage rows then run DB-native UPSERT ───────────────
+    # This avoids collecting IDs to the driver and scales better with many cameras.
     fact_df.write.jdbc(
         url=JDBC_URL,
-        table="fact_violations",
+        table=FACT_STAGE_TABLE,
         mode="append",
         properties=jdbc_properties,
     )
 
-    print(f"[Batch {batch_id}] ✅ Written {count} violations to PostgreSQL")
+    # Execute INSERT ... ON CONFLICT inside PostgreSQL via function.
+    upsert_result = spark.read.jdbc(
+        JDBC_URL,
+        FACT_UPSERT_QUERY,
+        properties=jdbc_properties,
+    ).collect()
+    written_count = int(upsert_result[0]["inserted_count"]) if upsert_result else 0
+
+    if written_count == 0:
+        print(f"[Batch {batch_id}] Skipped (all rows already written)")
+        return
+
+    print(f"[Batch {batch_id}] ✅ Written {written_count} violations to PostgreSQL")
 
 
 def main():
@@ -310,12 +354,16 @@ def main():
     spark = create_spark_session()
     spark.sparkContext.setLogLevel("WARN")
 
-    # Clean up stale checkpoint to avoid
-    # "Multiple streaming queries are concurrently using ..." errors
-    import shutil
-    if os.path.exists(CHECKPOINT_DIR):
-        shutil.rmtree(CHECKPOINT_DIR, ignore_errors=True)
-        print(f"🧹 Cleared stale checkpoint: {CHECKPOINT_DIR}")
+    # Checkpoint reset is opt-in. Default keeps state for safe recovery.
+    if RESET_CHECKPOINT_ON_START:
+        import shutil
+        if os.path.exists(CHECKPOINT_DIR):
+            shutil.rmtree(CHECKPOINT_DIR, ignore_errors=True)
+            print(f"🧹 Cleared checkpoint (explicit reset): {CHECKPOINT_DIR}")
+        else:
+            print(f"🧹 Checkpoint reset requested but path missing: {CHECKPOINT_DIR}")
+    else:
+        print("ℹ️  Checkpoint reset disabled (set SPARK_RESET_CHECKPOINT_ON_START=true to reset)")
 
     # Read from Kafka
     stream = read_kafka_stream(spark)
@@ -332,7 +380,7 @@ def main():
         .foreachBatch(write_to_postgres)
         .outputMode("append")
         .option("checkpointLocation", CHECKPOINT_DIR)
-        .trigger(processingTime="5 seconds")
+        .trigger(processingTime="10 seconds")
         .start()
     )
 

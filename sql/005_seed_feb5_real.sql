@@ -46,7 +46,7 @@
 --  BBox        : realistis 1920×1080, 3 lane zone (gate masuk)
 --
 -- ╔══════════════════════════════════════════════════════════╗
--- ║ PENTING: Jalankan setelah 001, 002, 003, 004.           ║
+-- ║ PENTING: Jalankan setelah 001, 002, 003, 004, 006.      ║
 -- ║ Script ini TRUNCATE fact_violations & dim_time.          ║
 -- ╚══════════════════════════════════════════════════════════╝
 
@@ -130,8 +130,8 @@ DECLARE
     v_bbox_y1      INT;
     v_bbox_x2      INT;
     v_bbox_y2      INT;
+    v_event_id     TEXT;
     v_evidence_url TEXT;
-    v_event_uuid   TEXT;
     v_is_peak      BOOLEAN;
 
     -- ── Evidence indices (12 screenshots, spread) ────────
@@ -285,12 +285,14 @@ BEGIN
             IF v_bbox_x2 > 1920 THEN v_bbox_x2 := 1920; END IF;
             IF v_bbox_y2 > 1080 THEN v_bbox_y2 := 1080; END IF;
 
+            -- ── Event identity ──────────────────────────────
+            v_event_id := gen_random_uuid()::TEXT;
+
             -- ── Evidence URL (12 of 113) ────────────────────
             IF v_global_idx = ANY(v_evidence_indices) THEN
-                v_event_uuid := gen_random_uuid()::TEXT;
                 v_evidence_url := format(
                     'http://localhost:8080/evidence/%s__gate_utama_01__%s.jpg',
-                    v_event_uuid,
+                    v_event_id,
                     to_char(v_ts, 'YYYYMMDD_HH24MISS') || '_'
                         || lpad(((random()*999)::INT)::TEXT, 3, '0')
                 );
@@ -300,6 +302,7 @@ BEGIN
 
             -- ── Insert fact_violations ───────────────────────
             INSERT INTO fact_violations (
+                event_id,
                 timestamp_fk, camera_fk, violation_type_fk,
                 track_id, confidence,
                 bbox_x1, bbox_y1, bbox_x2, bbox_y2,
@@ -309,6 +312,7 @@ BEGIN
                 evidence_image_url,
                 created_at
             ) VALUES (
+                v_event_id,
                 v_time_id, v_camera_pk, v_type_pk,
                 v_track_id, ROUND(v_confidence::numeric, 4),
                 v_bbox_x1, v_bbox_y1, v_bbox_x2, v_bbox_y2,

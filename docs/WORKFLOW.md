@@ -73,9 +73,9 @@ Each frame is passed through a YOLOv8 model trained on three classes:
 4. Results are converted to `supervision.Detections` objects with class names in metadata
 
 **Key parameters:**
-- `MODEL_CONFIDENCE` (default: 0.5) — Minimum detection confidence
-- `MODEL_IOU_THRESHOLD` (default: 0.45) — NMS IoU threshold
-- `MODEL_DEVICE` (default: `0`) — CUDA device or `cpu`
+- `MODEL_CONFIDENCE` (default: 0.25) — Minimum detection confidence
+- `MODEL_IOU_THRESHOLD` (default: 0.7) — NMS IoU threshold
+- `MODEL_DEVICE` (default: `cpu`) — CUDA device or `cpu`
 - `MODEL_IMGSZ` (default: 640) — Input image size
 
 ### Stage 3: Multi-Object Tracking (ByteTrack)
@@ -91,10 +91,10 @@ ByteTrack assigns persistent `tracker_id` values to detections across consecutiv
 3. **Track lifecycle:** New tracks are created for unmatched detections; lost tracks are kept alive for `lost_track_buffer` frames before removal
 
 **Key parameters:**
-- `track_activation_threshold` (default: 0.25) — Minimum confidence for track activation
-- `lost_track_buffer` (default: 30 frames) — Frames to keep lost tracks (~2 seconds at 15 FPS)
-- `minimum_matching_threshold` (default: 0.8) — Minimum IoU for detection-track matching
-- `frame_rate` (default: 15) — Expected video frame rate
+- `track_activation_threshold` (default: 0.4) — Split threshold for ByteTrack high/low-tier matching
+- `lost_track_buffer` (default: 60 frames) — Frames to keep lost tracks alive
+- `minimum_matching_threshold` (default: 0.85) — Minimum IoU for detection-track matching
+- `frame_rate` (default: auto/0) — Effective frame rate inferred from source unless overridden
 
 ### Stage 4: Violation Detection
 
@@ -119,6 +119,7 @@ For each tracked detection in the current frame:
 
 **Key parameters:**
 - `VIOLATION_CONFIRM_FRAMES` (default: 3) — Consecutive frames required for confirmation
+- `VIOLATION_PATIENCE_FRAMES` (default: 5) — Grace frames before streak reset
 - `ASSOCIATION_IOU_THRESHOLD` (default: 0.3) — IoU threshold for detection association
 
 **Output:** `ViolationEvent` objects containing:
@@ -283,14 +284,15 @@ All settings are loaded from environment variables via Pydantic Settings. See [`
 | Variable              | Default         | Description                          |
 |-----------------------|-----------------|--------------------------------------|
 | `MODEL_PATH`          | `models/best.pt`| Path to YOLOv8 model weights         |
-| `MODEL_CONFIDENCE`    | `0.5`           | Minimum detection confidence (0–1)   |
-| `MODEL_IOU_THRESHOLD` | `0.45`          | NMS IoU threshold (0–1)              |
-| `MODEL_DEVICE`        | `0`             | CUDA device index or `cpu`           |
+| `MODEL_CONFIDENCE`    | `0.25`          | Minimum detection confidence (0–1)   |
+| `MODEL_IOU_THRESHOLD` | `0.7`           | NMS IoU threshold (0–1)              |
+| `MODEL_DEVICE`        | `cpu`           | CUDA device index or `cpu`           |
 
 ### Violation Logic
 | Variable                    | Default | Description                                   |
 |-----------------------------|---------|-----------------------------------------------|
 | `VIOLATION_CONFIRM_FRAMES`  | `3`     | Consecutive frames required for confirmation  |
+| `VIOLATION_PATIENCE_FRAMES` | `5`     | Grace frames before streak reset              |
 | `ASSOCIATION_IOU_THRESHOLD` | `0.3`   | IoU threshold for detection association       |
 
 ### Kafka
@@ -305,15 +307,15 @@ All settings are loaded from environment variables via Pydantic Settings. See [`
 |-----------------------|-------------|--------------------------|
 | `SUPABASE_DB_HOST`    | `localhost` | PostgreSQL host          |
 | `SUPABASE_DB_PORT`    | `5432`      | PostgreSQL port          |
-| `SUPABASE_DB_NAME`    | `postgres`  | Database name            |
+| `SUPABASE_DB_NAME`    | `sentinel_db`| Database name            |
 | `SUPABASE_DB_USER`    | `postgres`  | Database user            |
-| `SUPABASE_DB_PASSWORD`| (empty)     | Database password        |
+| `SUPABASE_DB_PASSWORD`| `localpassword` | Database password   |
 
 ### Spark
 | Variable              | Default     | Description              |
 |-----------------------|-------------|--------------------------|
 | `SPARK_MASTER`        | `local[2]`  | Spark master URL         |
-| `SPARK_DRIVER_MEMORY` | `3g`        | Spark driver memory      |
+| `SPARK_DRIVER_MEMORY` | `2g`        | Spark driver memory      |
 
 ## Performance Characteristics
 

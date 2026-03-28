@@ -267,9 +267,13 @@ Key settings:
 |-----------------------------|--------------------|-----------------------------------------|
 | `VIDEO_SOURCE`              | `sample_video.mp4` | RTSP URL or local video file path       |
 | `MODEL_PATH`                | `models/best.pt`   | Path to YOLOv8 model weights            |
-| `MODEL_CONFIDENCE`          | `0.5`              | Detection confidence threshold           |
-| `MODEL_DEVICE`              | `0`                | CUDA device index or `cpu`               |
+| `MODEL_CONFIDENCE`          | `0.25`             | Detection confidence threshold           |
+| `MODEL_IOU_THRESHOLD`       | `0.7`              | NMS IoU threshold                        |
+| `MODEL_DEVICE`              | `cpu`              | CUDA device index or `cpu`               |
+| `TRACKER_LOST_BUFFER`       | `60`               | Frames to keep lost tracks alive         |
 | `VIOLATION_CONFIRM_FRAMES`  | `3`                | Consecutive frames required to confirm   |
+| `VIOLATION_PATIENCE_FRAMES` | `5`                | Grace frames before streak reset         |
+| `ASSOCIATION_IOU_THRESHOLD` | `0.3`              | Rider-motor IoA threshold                |
 | `KAFKA_BOOTSTRAP_SERVERS`   | `localhost:9092`   | Kafka broker address                     |
 | `KAFKA_TOPIC_VIOLATIONS`    | `video.violations` | Kafka topic for violation events         |
 

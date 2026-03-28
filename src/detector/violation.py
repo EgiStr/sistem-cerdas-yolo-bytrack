@@ -3,13 +3,14 @@ Violation Detection Logic
 
 Implements the core logic for determining helmet violations:
 1. DRIVER_NO_HELMET detection = direct violation signal (model-level classification)
-2. Track DRIVER_NO_HELMET state per track_id over N consecutive frames
-3. Emit violation event only after confirmation (N-frame rule)
-4. Deduplicate: one violation per track_id per session
+2. Enforce spatial association with MOTORCYCLE using IoA threshold
+3. Track DRIVER_NO_HELMET state per track_id over N consecutive frames
+4. Emit violation event only after confirmation (N-frame rule)
+5. Deduplicate: one violation per track_id per session
 
 Note: The YOLOv8 model uses classes {0: DRIVER_HELMET, 1: DRIVER_NO_HELMET, 2: MOTORCYCLE}.
-Since DRIVER_NO_HELMET already encodes "rider without helmet on motorcycle",
-no geometric association between person and motorcycle is needed.
+In addition to class prediction, the IoA spatial association filter prevents
+pedestrian false positives from being counted as rider violations.
 The N-frame temporal confirmation rule prevents false positives from flickering detections.
 """
 
@@ -124,7 +125,7 @@ class ViolationDetector:
         logger.info(
             f"ViolationDetector: confirm_frames={self.confirm_frames}, "
             f"min_confidence={self.min_confidence}, "
-            f"iou_threshold={self.iou_threshold}, camera_id={self.camera_id}"
+            f"association_ioa_threshold={self.iou_threshold}, camera_id={self.camera_id}"
         )
 
     def check(
@@ -135,8 +136,8 @@ class ViolationDetector:
         """
         Check tracked detections for helmet violations.
 
-        Since DRIVER_NO_HELMET class directly indicates a helmetless rider,
-        this method applies N-frame temporal confirmation and deduplication.
+        Applies spatial rider-motor association, N-frame temporal confirmation,
+        and per-track deduplication.
 
         Args:
             detections: Tracked detections with tracker_id populated
@@ -194,8 +195,8 @@ class ViolationDetector:
             for m_idx in motorcycle_indices:
                 m_box = xyxy[m_idx]
                 ioa = compute_ioa(nh_box, m_box)
-                # If >= 20% of the person's bounding box overlaps with a motorcycle, consider them riding
-                if ioa >= 0.2:
+                # If IoA crosses configured threshold, consider the person riding.
+                if ioa >= self.iou_threshold:
                     is_riding = True
                     break
 

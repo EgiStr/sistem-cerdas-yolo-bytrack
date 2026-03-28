@@ -1,0 +1,221 @@
+% !TEX root = ../main.tex
+\chapter{METODOLOGI PENELITIAN}
+\label{chap:metodologi}
+
+\section{Lingkungan Pengembangan}
+Pengembangan dan pengujian sistem dilakukan pada satu unit laptop dengan spesifikasi perangkat keras yang ditunjukkan pada Tabel~\ref{tab:spek-hardware}.
+
+\begin{table}[h]
+  \centering
+  \caption{Spesifikasi Perangkat Keras}
+  \label{tab:spek-hardware}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Komponen} & \textbf{Spesifikasi} \\
+    \midrule
+    Prosesor            & AMD Ryzen 5 7535HS (6 Core / 12 Thread, 3{,}3 GHz) \\
+    Memori (RAM)        & 16 GB DDR5 \\
+    Penyimpanan         & 512 GB NVMe SSD \\
+    GPU                 & AMD Radeon Graphics (Integrated) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Deskripsi Data}
+
+\subsection{Jenis dan Sumber Data}
+Data yang digunakan dalam penelitian ini dikategorikan menjadi dua jenis utama berdasarkan asal dan perannya dalam sistem, yaitu data primer dan data sekunder.
+
+\begin{enumerate}[a.]
+  \item Data Primer:
+    Data primer berupa rekaman video CCTV yang diperoleh dari Unit K3L Institut Teknologi Sumatera (Itera) berdasarkan izin resmi tertulis. Data yang digunakan merupakan rekaman luring (\textit{non-real-time}) dari satu kamera CCTV yang terpasang di gerbang utama kampus. Rekaman mencakup periode pengamatan satu hari, yaitu 5 Februari 2025, dengan rentang waktu perekaman pukul 07.00 hingga 17.00 WIB.
+
+    Rekaman ini merepresentasikan arus lalu lintas utama kendaraan bermotor yang masuk dan keluar area kampus, sehingga relevan untuk analisis pelanggaran penggunaan helm di lingkungan kampus.
+
+  \item Data Sekunder:
+    Untuk mendukung pelatihan dan evaluasi model deteksi objek berbasis YOLOv8, penelitian ini menggunakan data sekunder berupa ITERA Helmet Dataset. Dataset ini dibangun dari data primer melalui ekstraksi \textit{frame} secara selektif. Pengambilan \textit{frame} dilakukan berdasarkan kondisi visual yang memadai untuk deteksi objek, sehingga diperoleh sekitar 400 \textit{frame} yang representatif. Dataset kemudian dianotasi secara manual dengan tiga kelas target: \texttt{DRIVER\_HELMET}, \texttt{DRIVER\_NO\_HELMET}, dan \texttt{MOTORCYCLE}.
+\end{enumerate}
+
+\subsection{Anotasi Data}
+Anotasi dilakukan secara manual untuk membentuk data \textit{ground truth} pada setiap \textit{frame} hasil ekstraksi. Objek pengendara dan sepeda motor diberikan \textit{bounding box}. Pengendara dilabeli \texttt{DRIVER\_HELMET} atau \texttt{DRIVER\_NO\_HELMET}, sedangkan sepeda motor dilabeli \texttt{MOTORCYCLE} sebagai konteks pelacakan. Skema anotasi diterapkan secara konsisten pada seluruh data (Gambar~\ref{fig:contoh_anotasi}), kemudian diverifikasi dan diekspor ke format YOLO.
+
+\begin{figure}[htpb]
+  \centering
+  \includegraphics[width=0.8\textwidth]{gambar/data_anotation.png}
+  \caption{Contoh anotasi \textit{bounding box} pada pengendara dan sepeda motor dari tangkapan layar CCTV.}
+  \label{fig:contoh_anotasi}
+\end{figure}
+
+\subsection{Augmentasi Data}
+Augmentasi diterapkan hanya pada data latih untuk mengurangi \textit{overfitting} dan meningkatkan generalisasi model. Transformasi meliputi rotasi, \textit{shear}, perubahan eksposur, \textit{blur}, \textit{noise}, dan \textit{motion blur}. Rentang parameter dipilih secara moderat agar variasi visual meningkat tanpa mengubah makna objek. Data validasi dan data uji tidak diaugmentasi untuk menjaga objektivitas evaluasi. Rincian parameter disajikan pada Tabel~\ref{tab:augmentasi}.
+
+\begin{table}[htpb]
+  \centering
+  \caption{Parameter Augmentasi Data}
+  \label{tab:augmentasi}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Teknik Augmentasi} & \textbf{Parameter} \\
+    \midrule
+    Rotation & Antara $-8^\circ$ dan $+8^\circ$ \\
+    Shear & $\pm 10^\circ$ horizontal, $\pm 10^\circ$ vertikal \\
+    Exposure & Antara $-10\%$ dan $+10\%$ \\
+    Blur & Hingga 1,4 piksel \\
+    Noise & Hingga 1,09\% dari total piksel \\
+    Motion Blur & \textit{Length} 10 px, \textit{Angle} $0^\circ$, \textit{Frames} 1 \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Arsitektur Sistem}
+Sistem dibangun menggunakan \textit{Kappa Architecture} \cite{kreps2014questioning}. Pendekatan ini menempatkan pemrosesan aliran data sebagai jalur utama untuk data waktu nyata dan historis sehingga kompleksitas operasional lebih terkendali. Arsitektur sistem terdiri atas enam lapisan utama: \textit{Data Source Layer}, \textit{Ingestion \& Edge Intelligence Layer}, \textit{Buffering Layer}, \textit{Stream Processing Layer}, \textit{Persistence Layer}, dan \textit{Presentation Layer}. Arsitektur lengkap ditunjukkan pada Gambar~\ref{fig:architecture}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{gambar/kappa_arsitektur_helm.png}
+  \caption{Arsitektur Sistem Streaming-First Pelacakan Pelanggaran Helm}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Data Source Layer}
+Lapisan ini merupakan sumber utama data video dari kamera CCTV di area pemantauan. Setiap kamera memiliki parameter unik, seperti \textit{frame rate}, resolusi, serta posisi geospasial yang direpresentasikan dalam basis data \textit{dim\_camera}. Data ini menjadi masukan utama untuk sistem \textit{Ingestion Service} di lapisan berikutnya.
+
+\subsection{Ingestion \& Edge Intelligence Layer}
+Lapisan ini bertanggung jawab untuk akuisisi dan pra-pemrosesan \textit{frame} video dari sumber CCTV. \textit{Ingestion Service} dikembangkan menggunakan Python dan OpenCV, serta berjalan sebagai \textit{daemon} untuk tiap kamera.
+
+\subsection{Buffering Layer}
+Lapisan ini menggunakan \textit{Apache Kafka} sebagai \textit{message broker} utama yang menjamin keandalan (\textit{reliability}) dan skalabilitas (\textit{scalability}) aliran data. Kafka memisahkan \textit{producer} (\textit{edge nodes}) dan \textit{consumer} (Spark Streaming) agar sistem tetap responsif.
+
+\subsection{Stream Processing Layer}
+Lapisan ini menangani analisis data secara \textit{real-time} menggunakan \textit{Apache Spark Structured Streaming}. \textit{Pipeline} ini bertanggung jawab untuk memproses \textit{event} yang diterima dari Kafka.
+
+\subsection{Persistence Layer}
+Hasil akhir pelanggaran ditulis ke \textit{data mart} dengan desain skema bintang (\textit{star schema}) untuk mendukung analisis multidimensi.
+
+\subsection{Presentation Layer}
+Lapisan ini menggunakan \textit{Grafana Dashboard} untuk penyajian visual hasil analitik. Visualisasi ini membantu tim manajemen dalam pemantauan dan pengambilan keputusan berbasis data secara \textit{real-time}.
+
+\section{Perancangan Model YOLOv8 dan ByteTrack}
+
+\subsection{Pelatihan Model YOLOv8}
+Model YOLOv8s yang telah dilatih pada dataset COCO disesuaikan ulang melalui proses \textit{fine-tuning} menggunakan dataset kustom ITERA pada \textit{framework} Ultralytics. Proses ini menghasilkan berkas model \textit{best.pt} dengan bobot optimal untuk inferensi pada lapisan \textit{Ingestion \& Edge Intelligence}.
+
+\section{Logika Deteksi Pelanggaran Helm}
+
+Sistem mengintegrasikan model deteksi objek YOLOv8 dan algoritma pelacakan multiobjek ByteTrack untuk mengidentifikasi pengendara yang menggunakan dan tidak menggunakan helm. Integrasi ini menjaga akurasi pelacakan pada kondisi oklusi parsial, pergerakan cepat, dan gangguan visual lainnya. ByteTrack menggunakan asosiasi dua tahap (skor tinggi dan skor rendah) untuk mempertahankan konsistensi identitas objek antar-\textit{frame} \cite{zhang2022bytetrack_eccv}.
+
+Rangkaian proses integrasi sistem adalah sebagai berikut:
+\begin{enumerate}[a.]
+  \item \textit{Inferensi Deteksi Objek (YOLOv8)}: setiap \textit{frame} video diproses menggunakan model YOLOv8 untuk menghasilkan \textit{bounding box}, label kelas (\texttt{DRIVER\_HELMET}, \texttt{DRIVER\_NO\_HELMET}, dan \texttt{MOTORCYCLE}), serta skor kepercayaan. Deteksi dikonfigurasi dengan parameter \textit{confidence threshold} 0{,}25 dan \textit{NMS IoU threshold} 0{,}7. Nilai \textit{confidence} yang rendah memungkinkan deteksi dengan oklusi parsial tetap diteruskan ke ByteTrack untuk asosiasi tahap kedua, sementara NMS IoU yang tinggi mempertahankan \textit{bounding box} yang saling tumpang tindih (misalnya pengendara dan penumpang pada motor yang sama).
+
+  \item \textit{Pelacakan Multi-Objek (ByteTrack)}: hasil deteksi dikirim ke algoritma ByteTrack yang memberikan \texttt{track\_id} persisten pada setiap objek lintas frame. ByteTrack dikonfigurasi dengan \textit{track activation threshold} 0{,}4 (membagi deteksi ke tier tinggi dan rendah), \textit{lost track buffer} 60 frame ($\approx$2{,}4 detik pada 25 FPS), dan \textit{matching threshold} 0{,}85.
+
+  \item \textit{Asosiasi Spasial Rider--Motorcycle (IoA Filter)}: setelah pelacakan, dilakukan validasi spasial antara deteksi \texttt{DRIVER\_NO\_HELMET} dengan objek \texttt{MOTORCYCLE} menggunakan metrik \textit{Intersection over Area} (IoA). IoA mengukur proporsi area \textit{bounding box} pengendara yang beririsan dengan area motor:
+    \begin{equation}
+      \text{IoA}(\text{rider}, \text{motor}) = \frac{|\text{bbox}_{\text{rider}} \cap \text{bbox}_{\text{motor}}|}{|\text{bbox}_{\text{rider}}|}
+    \end{equation}
+    Metrik IoA dipilih ketimbang IoU karena \textit{bounding box} pengendara umumnya jauh lebih kecil daripada motor — IoU akan menghasilkan skor rendah meskipun pengendara jelas berada di atas motor. Pengendara dianggap mengendarai motor jika IoA $\geq$ 0{,}3. Deteksi tanpa asosiasi motor (misalnya pejalan kaki) terfilter pada tahap ini.
+
+  \item \textit{Logika Evaluasi Pelanggaran Helm}: berdasarkan hasil pelacakan dan asosiasi spasial, sistem menerapkan konfirmasi temporal \textit{N-frame} dengan kriteria sebagai berikut:
+  \begin{enumerate}[1).]
+    \item Label deteksi adalah \texttt{DRIVER\_NO\_HELMET}.
+    \item Objek berhasil diasosiasikan secara spasial dengan \texttt{MOTORCYCLE} (IoA $\geq$ 0{,}3).
+    \item Status \texttt{DRIVER\_NO\_HELMET} terdeteksi secara berurutan selama setidaknya $N$ frame ($N=3$) untuk menghindari \textit{false positive} akibat \textit{flicker} deteksi.
+    \item Mekanisme \textit{patience-based decay}: jika deteksi sesaat hilang (misalnya akibat oklusi parsial), \textit{streak} tidak langsung diatur ulang, melainkan diberi masa tenggang selama \texttt{patience\_frames} (5 frame) sebelum penghapusan.
+    \item Skor kepercayaan pelanggaran dihitung sebagai rata-rata \textit{confidence} dari $N$ frame yang terakumulasi, bukan hanya nilai \textit{confidence} pada frame terakhir.
+    \item Deduplikasi per-track: setiap \texttt{track\_id} hanya menghasilkan paling banyak satu \textit{event} pelanggaran per sesi untuk menghindari duplikasi.
+  \end{enumerate}
+\end{enumerate}
+
+\section{Rancangan Basis Data dan Skema Data Mart}
+
+\subsection{Pendekatan Data-Driven Data Mart}
+Pendekatan \textit{data-driven} digunakan agar struktur \textit{data mart} langsung merekam \textit{event} yang dihasilkan sistem deteksi video, bukan berdasarkan asumsi kebutuhan bisnis semata. Pada pendekatan ini, \textit{event} pelanggaran (misalnya \texttt{DRIVER\_NO\_HELMET}) menjadi unit data utama. Tabel fakta (\textit{f\_violations}) menyimpan setiap kejadian secara langsung, sedangkan tabel dimensi menambahkan konteks deskriptif seperti waktu, lokasi, dan jenis pelanggaran. Desain ini membuat analisis dan pelaporan tetap berbasis bukti observasi aktual.
+
+\subsection{Desain Skema Bintang (Star Schema)}
+Desain skema bintang secara visual digambarkan pada Gambar~\ref{fig:stardesign}. Desain ini menunjukkan hubungan antara satu tabel fakta pusat (\textit{f\_violations}) dengan tabel-tabel dimensi yang mengelilinginya.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{gambar/star_schema_helm.png}
+\caption{Desain Skema Bintang Data Mart Pelanggaran Helm}
+\label{fig:stardesign}
+\end{figure}
+
+\section{Rancangan Dashboard Analitik}
+Visualisasi hasil deteksi dan pelacakan dirancang menggunakan \textit{Grafana} yang terhubung langsung ke \textit{data mart} berbasis SQL. \textit{Dashboard} menyediakan informasi operasional dan strategis, baik secara \textit{real-time} maupun historis. Untuk memudahkan pemantauan, antarmuka dibagi ke beberapa panel berdasarkan fungsi analitik.
+
+\subsection{Indikator Kinerja Utama (Key Performance Indicators)}
+Panel ini ditempatkan di bagian atas \textit{dashboard} untuk menampilkan ringkasan indikator utama secara cepat. Metrik yang ditampilkan meliputi:
+\begin{itemize}
+\item {Total Pelanggaran:} Menunjukkan jumlah kumulatif pelanggaran yang terdeteksi.
+\item {Jam Paling Ramai \& Periode Tersibuk:} Menunjukkan waktu puncak pelanggaran beserta kategorinya (pagi, siang, atau sore).
+\item {Rata-rata Jeda:} Menunjukkan interval rata-rata antar-pelanggaran (menit).
+\end{itemize}
+
+\subsection{Analisis Dinamika dan Tren Waktu}
+Panel ini menganalisis perubahan data dari waktu ke waktu (\textit{time-series analysis}) melalui:
+\begin{itemize}
+\item {Grafik Deret Waktu:} Menampilkan dinamika pelanggaran per 15 menit dengan grafik garis untuk mengidentifikasi lonjakan pada waktu tertentu.
+\item {Akumulasi Pelanggaran Sepanjang Hari:} Menampilkan perbandingan pelanggaran per jam dan total kumulatif harian.
+\item {Komposisi Waktu:} Menampilkan proporsi pelanggaran berdasarkan kategori waktu (pagi, siang, dan sore).
+\end{itemize}
+
+\subsection{Evaluasi Performa Sistem dan AI}
+Selain metrik pelanggaran, \textit{dashboard} juga merangkum kinerja model deteksi dan sistem:
+\begin{itemize}
+\item {Distribusi Keyakinan AI (\textit{Confidence Level}):} Menampilkan tingkat keyakinan model (\textit{mean}, \textit{min}, \textit{max}) untuk menilai stabilitas akurasi deteksi.
+\item {Kecepatan Deteksi (\textit{System Latency}):} Menampilkan waktu pemrosesan sistem (milidetik) untuk memantau potensi perlambatan saat beban meningkat.
+\end{itemize}
+
+\subsection{Analisis Spasial dan Distribusi Temporal}
+Untuk analisis strategis, disediakan visualisasi berbasis peta dan matriks:
+\begin{itemize}
+\item {Peta Panas (\textit{Heatmap}) Temporal:} Memetakan jam (sumbu X) dan kuartal 15 menit (sumbu Y) untuk menyoroti frekuensi pelanggaran tertinggi.
+\item {Peta Geospasial (\textit{Peta Risiko Kamera}):} Menampilkan lokasi CCTV dengan indikator warna berdasarkan volume pelanggaran untuk mengidentifikasi \textit{hotspot}.
+\item {Tabel Agregat dan Peringkat:} Menyajikan ringkasan seperti \textit{Top 5 Jam Tersibuk} dan perbandingan antar-periode waktu berdasarkan metrik pelanggaran, proporsi, keyakinan AI, dan latensi.
+\end{itemize}
+
+\section{Alur Penelitian}
+\label{sec:alur_penelitian}
+Alur penelitian terdiri atas empat tahap utama, mulai dari persiapan data hingga evaluasi sistem (Gambar~\ref{fig:flow-research-systematic}).
+
+\subsection{Tahap 1: Persiapan dan Pra-pemrosesan Data}
+Tahap ini menyiapkan dataset dan lingkungan eksperimen untuk pelatihan model visi komputer.
+\begin{enumerate}[a.]
+\item \textit{Pengumpulan rekaman dan ekstraksi frame selektif}: data primer diperoleh dari rekaman video luring CCTV di gerbang utama Itera. \textit{Frame} diekstraksi secara selektif berdasarkan kualitas visual untuk membentuk \textit{ITERA Helmet Dataset}.
+\item \textit{Anotasi objek dan analisis distribusi kelas}: anotasi manual \textit{bounding box} dilakukan pada tiga kelas, yaitu \texttt{DRIVER\_HELMET}, \texttt{DRIVER\_NO\_HELMET}, dan \texttt{MOTORCYCLE}. Distribusi kelas dianalisis untuk mengurangi potensi bias pelatihan.
+\item \textit{Pra-pemrosesan dan augmentasi data}: citra distandarkan ke resolusi $640 \times 640$ piksel. Augmentasi geometris dan fotometrik (rotasi, \textit{shear}, eksposur, \textit{noise}, dan \textit{motion blur}) diterapkan untuk meningkatkan generalisasi model.
+\end{enumerate}
+
+\subsection{Tahap 2: Pengembangan Model Visi Komputer}
+Tahap ini berfokus pada pelatihan dan evaluasi model deteksi objek untuk mengenali atribut keselamatan berkendara.
+\begin{enumerate}[a.]
+\item \textit{Pelatihan model YOLOv8}: model dilatih selama 300 \textit{epoch} dengan penalaan hiperparameter. Proses pelatihan dipantau melalui \textit{box loss}, \textit{class loss}, dan \textit{distribution focal loss} untuk memastikan konvergensi yang stabil.
+\item \textit{Evaluasi kinerja model}: performa model dievaluasi menggunakan mAP@50, \textit{precision}, dan \textit{recall}, baik secara agregat maupun per kelas.
+\end{enumerate}
+
+\subsection{Tahap 3: Konstruksi Pipeline Streaming Real-Time}
+Tahap ini membangun pipeline streaming terdistribusi untuk mengubah deteksi mentah menjadi \textit{event} terverifikasi.
+\begin{enumerate}[a.]
+\item \textit{Integrasi inferensi dan pelacakan}: inferensi YOLOv8 diintegrasikan dengan pelacakan multiobjek ByteTrack pada sisi \textit{edge} untuk menjaga identitas kendaraan (\textit{Track ID}) secara persisten.
+\item \textit{Penerapan filter logika bertingkat}: metrik IoA digunakan untuk memvalidasi asosiasi antara pengendara dan sepeda motor, lalu konfirmasi temporal \textit{N-frame} diterapkan untuk menekan \textit{false positive} akibat oklusi sesaat.
+\item \textit{Serialisasi dan transmisi pesan}: data anomali yang lolos validasi dikemas dalam \textit{payload} JSON dan dikirim melalui Apache Kafka agar aliran data tetap andal pada beban tinggi.
+\item \textit{Pemrosesan ETL streaming}: Apache Spark Structured Streaming mengonsumsi \textit{event} dari Kafka, melakukan \textit{micro-batching}, deduplikasi entitas temporal, dan ekstraksi dimensi waktu.
+\item \textit{Evaluasi kinerja pipeline}: efisiensi sistem diukur melalui \textit{throughput} (\textit{frame} per detik) dan latensi pemrosesan pada setiap subsistem.
+\end{enumerate}
+
+\subsection{Tahap 4: Implementasi Data Mart dan Visualisasi}
+Tahap terakhir mengonsolidasikan data operasional ke \textit{data mart} analitik dan mengevaluasi fungsionalitas akhir sistem.
+\begin{enumerate}[a.]
+\item \textit{Pemuatan data ke skema bintang}: data dimuat ke PostgreSQL dengan desain \textit{star schema}. Skema ini memisahkan tabel fakta (\texttt{f\_violations}) dan tabel dimensi (\texttt{dim\_camera}, \texttt{dim\_time}, \texttt{dim\_violation\_type}) untuk mempercepat kueri agregasi.
+\item \textit{Visualisasi dasbor analitik}: antarmuka pemantauan dibangun di Grafana yang terhubung langsung ke \textit{data mart} untuk menyajikan metrik operasional secara interaktif.
+\item \textit{Analisis spasiotemporal dan KPI}: efektivitas sistem dievaluasi melalui KPI, meliputi tren deret waktu (\textit{peak hours}), peta lokasi rawan (\textit{hotspot}), dan matriks kepadatan pelanggaran berbasis \textit{heatmap}.
+\end{enumerate}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.6\textwidth,height=0.78\textheight,keepaspectratio]{gambar/alur penelitian.png}
+\caption{Diagram Alur Penelitian Sistem Pelacakan Pelanggaran Helm}
+\label{fig:flow-research-systematic}
+\end{figure}

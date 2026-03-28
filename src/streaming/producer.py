@@ -26,8 +26,11 @@ class ViolationProducer:
         self._producer = Producer({
             "bootstrap.servers": self.bootstrap_servers,
             "client.id": "sentinel-detector",
+            # Idempotent producer settings (safe retries without duplicate writes)
+            "enable.idempotence": True,
             "acks": "all",
-            "retries": 3,
+            "retries": 1000000,
+            "max.in.flight.requests.per.connection": 5,
             "retry.backoff.ms": 100,
             "linger.ms": 5,  # Batch within 5ms for throughput
             "batch.num.messages": 100,
@@ -49,6 +52,16 @@ class ViolationProducer:
                 f"partition={msg.partition()}, offset={msg.offset()}"
             )
 
+    @staticmethod
+    def _build_partition_key(violation: ViolationEvent) -> bytes:
+        """
+        Build a stable key for Kafka partitioning.
+
+        Uses camera-aware keying so track IDs from different cameras don't collide
+        into the same ordering domain.
+        """
+        return f"{violation.camera_id}:{violation.track_id}".encode("utf-8")
+
     def send(self, violation: ViolationEvent):
         """
         Send a violation event to Kafka.
@@ -58,9 +71,10 @@ class ViolationProducer:
         """
         try:
             payload = json.dumps(violation.to_kafka_dict()).encode("utf-8")
+            partition_key = self._build_partition_key(violation)
             self._producer.produce(
                 topic=self.topic,
-                key=str(violation.track_id).encode("utf-8"),
+                key=partition_key,
                 value=payload,
                 callback=self._delivery_callback,
             )
@@ -72,7 +86,7 @@ class ViolationProducer:
             # Retry once
             self._producer.produce(
                 topic=self.topic,
-                key=str(violation.track_id).encode("utf-8"),
+                key=partition_key,
                 value=payload,
                 callback=self._delivery_callback,
             )

@@ -34,7 +34,7 @@ class Settings(BaseSettings):
                     "boxes for rider + passenger on the same motorcycle. "
                     "Lower values aggressively suppress nearby detections."
     )
-    model_device: str = Field(default="0", description="CUDA device index or 'cpu'")
+    model_device: str = Field(default="cpu", description="CUDA device index or 'cpu'")
     model_imgsz: int = Field(default=640, description="Input image size for YOLO")
 
     # --- Pipeline ---
@@ -56,9 +56,9 @@ class Settings(BaseSettings):
                     "E.g., model_confidence=0.25, activation=0.4 → tier2 covers 0.25-0.4"
     )
     tracker_lost_buffer: int = Field(
-        default=120, ge=1,
+        default=60, ge=1,
         description="Frames to keep lost tracks alive. "
-                    "Higher = better occlusion/re-ID handling (120 ≈ 4.8s @25fps)"
+                    "Higher = better occlusion/re-ID handling (60 ≈ 2.4s @25fps)"
     )
     tracker_matching_threshold: float = Field(
         default=0.85, ge=0.0, le=1.0,
@@ -82,7 +82,10 @@ class Settings(BaseSettings):
     )
 
     # --- Violation Logic ---
-    violation_confirm_frames: int = Field(default=5, ge=1)
+    violation_confirm_frames: int = Field(
+        default=3, ge=1,
+        description="Consecutive NO_HELMET frames required before emitting a violation."
+    )
     violation_min_confidence: float = Field(
         default=0.5, ge=0.0, le=1.0,
         description="Minimum confidence for NO_HELMET detections to count towards "
@@ -91,11 +94,15 @@ class Settings(BaseSettings):
                     "false violations on helmet-wearing riders."
     )
     violation_patience_frames: int = Field(
-        default=2, ge=1,
+        default=5, ge=1,
         description="Grace frames before resetting no-helmet streak. "
                     "Higher = more tolerant of intermittent detection gaps"
     )
-    association_iou_threshold: float = Field(default=0.3, ge=0.0, le=1.0)
+    association_iou_threshold: float = Field(
+        default=0.3, ge=0.0, le=1.0,
+        description="IoA threshold for rider-motor association in violation logic. "
+                    "Env name kept as ASSOCIATION_IOU_THRESHOLD for backward compatibility."
+    )
 
     # --- Kafka ---
     kafka_bootstrap_servers: str = Field(default="localhost:9092")
@@ -121,6 +128,12 @@ class Settings(BaseSettings):
     spark_master: str = Field(default="local[2]")
     spark_driver_memory: str = Field(default="2g")
     spark_checkpoint_dir: str = Field(default="/tmp/sentinel-checkpoints")
+    spark_reset_checkpoint_on_start: bool = Field(
+        default=False,
+        description="If true, stream checkpoint will be deleted on startup. "
+                    "Use only for explicit maintenance/reset runs."
+    )
+    spark_session_timezone: str = Field(default="Asia/Jakarta")
 
     # --- Evidence Capture ---
     evidence_save_path: str = Field(
@@ -137,7 +150,7 @@ class Settings(BaseSettings):
         description="Whether to save evidence screenshots on violation events"
     )
     evidence_jpeg_quality: int = Field(
-        default=85, ge=1, le=100,
+        default=70, ge=1, le=100,
         description="JPEG compression quality for saved evidence images (1-100)"
     )
 

@@ -1,0 +1,50 @@
+# Medium Blog Pack - ITERA Smart Sentinel (Phase Series)
+
+This folder contains Medium-ready blog drafts in a problem-solution format.
+
+## Series Parts
+
+1. `phase-1-architecture-critique-problem-solution.md`
+   - Part 1: project background and origin story.
+
+2. `phase-2-yolov8-bytetrack-problem-solution.md`
+   - Part 2: model choice rationale and accuracy-latency trade-off.
+
+3. `phase-3-streaming-first-kafka-spark-problem-solution.md`
+   - Part 3: streaming-first architecture and reliability rationale.
+
+4. `phase-4-star-schema-datamart-problem-solution.md`
+   - Part 4: event-to-analytics transformation with star schema.
+
+5. `phase-5-enterprise-readiness-problem-solution.md`
+   - Part 5: roadmap from prototype to enterprise-grade operations.
+
+## Recommended Publish Order
+
+1. `phase-1-architecture-critique-problem-solution.md`
+   - Theme: why this project started and what real problem it solves.
+
+2. `phase-2-yolov8-bytetrack-problem-solution.md`
+   - Theme: model choice rationale and accuracy-latency trade-off.
+
+3. `phase-3-streaming-first-kafka-spark-problem-solution.md`
+   - Theme: architecture rationale and real-time decision requirements.
+
+4. `phase-4-star-schema-datamart-problem-solution.md`
+   - Theme: how event streams become decision-ready analytics.
+
+5. `phase-5-enterprise-readiness-problem-solution.md`
+   - Theme: roadmap from prototype to enterprise-grade operations.
+
+## Quick Publishing Checklist (Per Post)
+
+1. Keep title + byline format.
+2. Keep the problem-solution section flow.
+3. Keep the Sources section (do not remove references).
+4. Add 1-2 project screenshots (pipeline diagram, Grafana panel, or benchmark chart).
+5. Add tags (suggestion): `data-engineering`, `computer-vision`, `kafka`, `spark`, `machine-learning`.
+
+## Notes
+
+1. The drafts already include source links aligned with the thesis bibliography and project artifacts.
+2. Internal artifact references can be converted into screenshot evidence for public Medium readers.
