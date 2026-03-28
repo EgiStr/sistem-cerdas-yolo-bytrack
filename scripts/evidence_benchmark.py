@@ -54,7 +54,7 @@ reid_events_total = 0                         # total re-identification events
 total_raw_detections = 0                      # all YOLO detections
 total_raw_no_helmet = 0                       # raw NO_HELMET detections
 total_raw_no_helmet_with_tracker = 0          # NO_HELMET with tracker_id
-total_no_helmet_on_motorcycle = 0             # passed IoA >= 0.2 filter  
+total_no_helmet_on_motorcycle = 0             # passed IoA >= runtime threshold
 total_n_frame_confirmed = 0                   # passed N-frame confirmation
 total_after_dedup = 0                         # after per-track dedup
 
@@ -63,10 +63,11 @@ manual_streak: dict[int, int] = defaultdict(int)
 manual_missing: dict[int, int] = defaultdict(int)
 manual_violated: set[int] = set()
 manual_confidence_acc: dict[int, list] = defaultdict(list)
-CONFIRM_N = 3
-PATIENCE = 5
-NO_HELMET_CLS = 0  # testing mode: swapped
-MOTORCYCLE_CLS = 2
+CONFIRM_N = settings.violation_confirm_frames
+PATIENCE = settings.violation_patience_frames
+IOA_THRESHOLD = settings.association_iou_threshold
+NO_HELMET_CLS = ViolationDetector.NO_HELMET
+MOTORCYCLE_CLS = ViolationDetector.MOTORBIKE
 
 # --- Subsection 3: FPS + Latency decomposition ---
 per_frame_fps: list[float] = []
@@ -194,7 +195,7 @@ while True:
             is_riding = False
             for m_idx in motor_indices:
                 ioa = compute_ioa(nh_box, xyxy[m_idx])
-                if ioa >= 0.2:
+                if ioa >= IOA_THRESHOLD:
                     is_riding = True
                     break
 
@@ -331,6 +332,13 @@ filtering_results = {
     "filtering_ratio_raw_to_final": round(total_raw_no_helmet / total_after_dedup, 1) if total_after_dedup > 0 else 0,
     "ioa_filter_pass_rate_pct": round(total_no_helmet_on_motorcycle / total_raw_no_helmet * 100, 1) if total_raw_no_helmet > 0 else 0,
     "dedup_reduction_pct": round((1 - total_after_dedup / total_n_frame_confirmed) * 100, 1) if total_n_frame_confirmed > 0 else 0,
+    "runtime_config_reference": {
+        "confirm_n_frames": CONFIRM_N,
+        "patience_frames": PATIENCE,
+        "ioa_threshold": IOA_THRESHOLD,
+        "no_helmet_class_id": NO_HELMET_CLS,
+        "motorcycle_class_id": MOTORCYCLE_CLS,
+    },
 }
 
 # --- Subsection 3: FPS + Latency ---

@@ -532,7 +532,7 @@ Logika \textit{Filtering} Pelanggaran & 0,05 & 0,07 & 0,05 & 0,1\% \\
 \label{subsubsec:evaluasi-kafka}
 % ------------------------------------------------------------
 
-Hasil pengujian menunjukkan bahwa Kafka mampu menyerap dan mengirim 500 paket peristiwa pelanggaran secara simultan ke topik \texttt{video.violations} yang dibagi ke dalam 3 partisi logis. Pengujian dilakukan dengan format data \textit{JSON payload}, kompresi Snappy, dan pengaturan \texttt{acks=all} untuk menjaga keandalan pengiriman. Ringkasan kinerja pengiriman pesan ditampilkan pada Tabel~\ref{tab:kafka-throughput}.
+Hasil pengujian menunjukkan bahwa Kafka mampu menyerap dan mengirim 500 paket peristiwa pelanggaran secara simultan ke topik \texttt{video.violations} yang dibagi ke dalam 3 partisi logis. Pengujian dilakukan dengan format data \textit{JSON payload}, kompresi Snappy, dan pengaturan \texttt{acks=all} untuk menjaga keandalan pengiriman. Pada implementasi resmi, kunci partisi producer dibentuk sebagai \texttt{camera\_id:track\_id} agar domain urutan pesan tetap konsisten per kamera. Ringkasan kinerja pengiriman pesan ditampilkan pada Tabel~\ref{tab:kafka-throughput}.
 
 Berdasarkan Tabel~\ref{tab:kafka-throughput}, tingkat keberhasilan pengiriman mencapai 100\% tanpa pesan gagal. Hasil ini menunjukkan bahwa pengaturan \texttt{acks=all} efektif menjaga keutuhan data ketika terjadi gangguan jaringan sesaat. Dari sisi kecepatan, \textit{producer throughput} mencapai sekitar 11.485 pesan per detik dengan median latensi 2,65 milidetik. Nilai tersebut berada di atas kebutuhan operasional harian sistem, yang umumnya menghasilkan pelanggaran jauh lebih sedikit per detik. Temuan ini menunjukkan bahwa Kafka memiliki ruang kapasitas yang cukup untuk menangani lonjakan data. Sejalan dengan temuan pada sistem video terdistribusi \cite{ayae2017video}, pemisahan komponen melalui antrean Kafka membantu mencegah titik hambatan pada sistem. Dengan demikian, ketika trafik masuk meningkat, data tetap dapat diserap dan disimpan lebih dulu sebelum diproses oleh lapisan analitik.
 \vspace{1\baselineskip}
@@ -558,15 +558,15 @@ Median waktu tunda transmisi (\textit{Latency}) & \textbf{2,65 milidetik} \\
 \label{subsubsec:evaluasi-spark}
 % ------------------------------------------------------------
 
-Hasil implementasi menunjukkan bahwa Apache Spark Structured Streaming berperan sebagai lapisan akhir pipeline untuk mengonsumsi data dari Kafka, melakukan deduplikasi lintas node, memperkaya dimensi waktu, dan memuat hasilnya ke basis data relasional. Evaluasi pada bagian ini difokuskan pada dinamika \textit{micro-batch} dengan interval picu (\textit{trigger interval}) 5 detik sebagai dasar penilaian kestabilan proses ETL. Bukti kuantitatif mengenai perilaku waktu pemrosesan pada beberapa batch aktif disajikan pada Tabel~\ref{tab:spark-microbatch} dan menjadi acuan analisis kinerja Spark pada skenario beban berbeda \cite{zaharia2018structured}.
+Hasil implementasi menunjukkan bahwa Apache Spark Structured Streaming berperan sebagai lapisan akhir pipeline untuk mengonsumsi data dari Kafka, melakukan deduplikasi berbasis \texttt{event\_id} dengan watermark 30 detik, memperkaya dimensi waktu, dan memuat hasilnya ke PostgreSQL secara idempotent melalui mekanisme \textit{stage upsert}. Evaluasi pada bagian ini difokuskan pada dinamika \textit{micro-batch} dengan interval picu (\textit{trigger interval}) 10 detik sesuai konfigurasi implementasi resmi. Bukti kuantitatif mengenai perilaku waktu pemrosesan pada beberapa batch aktif disajikan pada Tabel~\ref{tab:spark-microbatch} dan menjadi acuan analisis kinerja Spark pada skenario beban berbeda \cite{zaharia2018structured}.
 
-Hasil pada Tabel~\ref{tab:spark-microbatch} menunjukkan bahwa pemrosesan \textit{micro-batch} Spark berjalan stabil pada konfigurasi \textit{trigger interval} 5 detik. Ketika tidak ada data masuk (Batch 0 dan Batch 2--7), sistem berada pada kondisi \textit{idle} dengan waktu pemrosesan 0 ms. Pada saat terjadi lonjakan beban, Batch 1 memproses 50 baris dalam 3.779 ms, sedangkan Batch 8 dan Batch 10 memproses 20 dan 30 baris masing-masing dalam sekitar 1,7 detik. Seluruh durasi pemrosesan tersebut tetap berada di bawah batas 5 detik per siklus, sehingga tidak terlihat indikasi akumulasi antrean antar-batch.
+Hasil pada Tabel~\ref{tab:spark-microbatch} menunjukkan bahwa pemrosesan \textit{micro-batch} Spark berjalan stabil pada konfigurasi \textit{trigger interval} 10 detik. Ketika tidak ada data masuk (Batch 0 dan Batch 2--7), sistem berada pada kondisi \textit{idle} dengan waktu pemrosesan 0 ms. Pada saat terjadi lonjakan beban, Batch 1 memproses 50 baris dalam 3.779 ms, sedangkan Batch 8 dan Batch 10 memproses 20 dan 30 baris masing-masing dalam sekitar 1,7 detik. Seluruh durasi pemrosesan tersebut tetap berada di bawah batas 10 detik per siklus, sehingga tidak terlihat indikasi akumulasi antrean antar-batch.
 
 \vspace{1\baselineskip}
 
 \begin{table}[htbp]
 \centering
-\caption{Dinamika latensi pemrosesan \textit{micro-batch} pada Apache Spark Structured Streaming (Interval: 5 detik).}
+\caption{Dinamika latensi pemrosesan \textit{micro-batch} pada Apache Spark Structured Streaming (Interval: 10 detik).}
 \label{tab:spark-microbatch}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -583,7 +583,7 @@ Batch 2--7 & \textit{Empty / Idle} & 0 baris & 0 ms & 0 baris/detik \\
 \end{tabularx}
 \end{table}
 
-Temuan ini sejalan dengan prinsip kerja Spark Structured Streaming, yaitu komputasi yang selesai di dalam jendela \textit{trigger} menjaga kontinuitas aliran data dan menurunkan risiko \textit{backpressure} \cite{zaharia2018structured}. Pola ini menunjukkan bahwa pemisahan proses ingest, transformasi, dan pemuatan data pada pipeline streaming mampu mempertahankan ketahanan sistem saat beban berubah antar-batch. Oleh karena itu, performa Spark pada skenario uji ini mengindikasikan bahwa sinkronisasi data dari CCTV hingga \textit{data mart} dapat dipertahankan pada latensi operasional di bawah 5 detik, sehingga mendukung kebutuhan analitik lalu lintas kampus berbasis \textit{near real-time} \cite{zaharia2018structured}.
+Temuan ini sejalan dengan prinsip kerja Spark Structured Streaming, yaitu komputasi yang selesai di dalam jendela \textit{trigger} menjaga kontinuitas aliran data dan menurunkan risiko \textit{backpressure} \cite{zaharia2018structured}. Pola ini menunjukkan bahwa pemisahan proses ingest, transformasi, dan pemuatan data pada pipeline streaming mampu mempertahankan ketahanan sistem saat beban berubah antar-batch. Oleh karena itu, performa Spark pada skenario uji ini mengindikasikan bahwa sinkronisasi data dari CCTV hingga \textit{data mart} dapat dipertahankan pada latensi operasional di bawah 10 detik, sehingga mendukung kebutuhan analitik lalu lintas kampus berbasis \textit{near real-time} \cite{zaharia2018structured}.
 % ============================================================
 % ------------------------------------------------------------
 \section{Implementasi \textit{Data Mart} Analitik Pelanggaran Helm}

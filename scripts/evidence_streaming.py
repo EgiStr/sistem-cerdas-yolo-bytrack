@@ -180,6 +180,11 @@ def generate_synthetic_event(idx: int) -> ViolationEvent:
     )
 
 
+def build_partition_key(event: ViolationEvent) -> bytes:
+    """Mirror runtime producer key format: camera_id:track_id."""
+    return f"{event.camera_id}:{event.track_id}".encode("utf-8")
+
+
 def run_producer_benchmark(bootstrap_servers: str, topic: str,
                            num_events: int) -> dict:
     """Produce N events, measure throughput and delivery success rate."""
@@ -205,8 +210,10 @@ def run_producer_benchmark(bootstrap_servers: str, topic: str,
     producer = Producer({
         "bootstrap.servers": bootstrap_servers,
         "client.id": "sentinel-evidence-producer",
+        "enable.idempotence": True,
         "acks": "all",
-        "retries": 3,
+        "retries": 1000000,
+        "max.in.flight.requests.per.connection": 5,
         "retry.backoff.ms": 100,
         "linger.ms": 5,
         "batch.num.messages": 100,
@@ -230,7 +237,7 @@ def run_producer_benchmark(bootstrap_servers: str, topic: str,
 
         producer.produce(
             topic=topic,
-            key=str(event.track_id).encode("utf-8"),
+            key=build_partition_key(event),
             value=payload,
             callback=delivery_callback,
         )
@@ -268,8 +275,11 @@ def run_producer_benchmark(bootstrap_servers: str, topic: str,
         "producer_config": {
             "linger_ms": 5,
             "batch_num_messages": 100,
-            "retries": 3,
+            "retries": 1000000,
+            "enable_idempotence": True,
+            "max_in_flight_requests_per_connection": 5,
         },
+        "partition_key_format": "camera_id:track_id",
         "event_ids_sent": event_ids_sent,
         "failed_errors": failed[:10],  # first 10 errors max
     }
@@ -640,7 +650,10 @@ def measure_e2e_latency(bootstrap_servers: str, topic: str,
     producer = Producer({
         "bootstrap.servers": bootstrap_servers,
         "client.id": "sentinel-latency-probe",
+        "enable.idempotence": True,
         "acks": "all",
+        "retries": 1000000,
+        "max.in.flight.requests.per.connection": 5,
         "linger.ms": 0,  # No batching for latency test
     })
 
@@ -656,7 +669,7 @@ def measure_e2e_latency(bootstrap_servers: str, topic: str,
         t_send = time.perf_counter()
         producer.produce(
             topic=topic,
-            key=str(event.track_id).encode("utf-8"),
+            key=build_partition_key(event),
             value=payload,
         )
         producer.flush(timeout=5)
@@ -720,19 +733,19 @@ def generate_spark_metrics_collector_info() -> dict:
     Info about the Spark batch metrics that stream_processor.py
     already captures via foreachBatch print statements.
     
-    The Spark trigger is set to processingTime='5 seconds' in 
-    stream_processor.py, meaning micro-batches execute every 5s.
+    The Spark trigger is set to processingTime='10 seconds' in
+    stream_processor.py, meaning micro-batches execute every 10s.
     """
     print("\n" + "=" * 70)
     print("PART 6: SPARK STREAM PROCESSOR CONFIGURATION")
     print("=" * 70)
 
     config = {
-        "trigger_interval": "5 seconds",
+        "trigger_interval": "10 seconds",
         "watermark_duration": "30 seconds",
-        "dedup_keys": ["track_id", "camera_id"],
+        "dedup_keys": ["event_id"],
         "output_mode": "append",
-        "sink_type": "foreachBatch → PostgreSQL JDBC",
+        "sink_type": "foreachBatch → stage table + PostgreSQL upsert",
         "checkpoint_dir": settings.spark_checkpoint_dir,
         "kafka_source": {
             "bootstrap_servers": settings.kafka_bootstrap_servers_internal,

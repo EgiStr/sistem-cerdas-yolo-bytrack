@@ -130,10 +130,10 @@ Rangkaian proses integrasi sistem adalah sebagai berikut:
 \section{Rancangan Basis Data dan Skema Data Mart}
 
 \subsection{Pendekatan Data-Driven Data Mart}
-Pendekatan \textit{data-driven} digunakan agar struktur \textit{data mart} langsung merekam \textit{event} yang dihasilkan sistem deteksi video, bukan berdasarkan asumsi kebutuhan bisnis semata. Pada pendekatan ini, \textit{event} pelanggaran (misalnya \texttt{DRIVER\_NO\_HELMET}) menjadi unit data utama. Tabel fakta (\textit{f\_violations}) menyimpan setiap kejadian secara langsung, sedangkan tabel dimensi menambahkan konteks deskriptif seperti waktu, lokasi, dan jenis pelanggaran. Desain ini membuat analisis dan pelaporan tetap berbasis bukti observasi aktual.
+Pendekatan \textit{data-driven} digunakan agar struktur \textit{data mart} langsung merekam \textit{event} yang dihasilkan sistem deteksi video, bukan berdasarkan asumsi kebutuhan bisnis semata. Pada pendekatan ini, \textit{event} pelanggaran (misalnya \texttt{DRIVER\_NO\_HELMET}) menjadi unit data utama. Tabel fakta (\texttt{fact\_violations}) menyimpan setiap kejadian secara langsung, sedangkan tabel dimensi menambahkan konteks deskriptif seperti waktu, lokasi, dan jenis pelanggaran. Desain ini membuat analisis dan pelaporan tetap berbasis bukti observasi aktual.
 
 \subsection{Desain Skema Bintang (Star Schema)}
-Desain skema bintang secara visual digambarkan pada Gambar~\ref{fig:stardesign}. Desain ini menunjukkan hubungan antara satu tabel fakta pusat (\textit{f\_violations}) dengan tabel-tabel dimensi yang mengelilinginya.
+Desain skema bintang secara visual digambarkan pada Gambar~\ref{fig:stardesign}. Desain ini menunjukkan hubungan antara satu tabel fakta pusat (\texttt{fact\_violations}) dengan tabel-tabel dimensi yang mengelilinginya.
 
 \begin{figure}[H]
 \centering
@@ -200,15 +200,15 @@ Tahap ini membangun pipeline streaming terdistribusi untuk mengubah deteksi ment
 \begin{enumerate}[a.]
 \item \textit{Integrasi inferensi dan pelacakan}: inferensi YOLOv8 diintegrasikan dengan pelacakan multiobjek ByteTrack pada sisi \textit{edge} untuk menjaga identitas kendaraan (\textit{Track ID}) secara persisten.
 \item \textit{Penerapan filter logika bertingkat}: metrik IoA digunakan untuk memvalidasi asosiasi antara pengendara dan sepeda motor, lalu konfirmasi temporal \textit{N-frame} diterapkan untuk menekan \textit{false positive} akibat oklusi sesaat.
-\item \textit{Serialisasi dan transmisi pesan}: data anomali yang lolos validasi dikemas dalam \textit{payload} JSON dan dikirim melalui Apache Kafka agar aliran data tetap andal pada beban tinggi.
-\item \textit{Pemrosesan ETL streaming}: Apache Spark Structured Streaming mengonsumsi \textit{event} dari Kafka, melakukan \textit{micro-batching}, deduplikasi entitas temporal, dan ekstraksi dimensi waktu.
+\item \textit{Serialisasi dan transmisi pesan}: data anomali yang lolos validasi dikemas dalam \textit{payload} JSON dan dikirim melalui Apache Kafka dengan kunci partisi \texttt{camera\_id:track\_id} agar domain urutan kejadian tetap konsisten per kamera.
+\item \textit{Pemrosesan ETL streaming}: Apache Spark Structured Streaming mengonsumsi \textit{event} dari Kafka, melakukan \textit{micro-batching}, deduplikasi berbasis \texttt{event\_id} dengan watermark 30 detik, serta ekstraksi dimensi waktu sebelum pemuatan idempotent ke PostgreSQL melalui mekanisme \textit{upsert}.
 \item \textit{Evaluasi kinerja pipeline}: efisiensi sistem diukur melalui \textit{throughput} (\textit{frame} per detik) dan latensi pemrosesan pada setiap subsistem.
 \end{enumerate}
 
 \subsection{Tahap 4: Implementasi Data Mart dan Visualisasi}
 Tahap terakhir mengonsolidasikan data operasional ke \textit{data mart} analitik dan mengevaluasi fungsionalitas akhir sistem.
 \begin{enumerate}[a.]
-\item \textit{Pemuatan data ke skema bintang}: data dimuat ke PostgreSQL dengan desain \textit{star schema}. Skema ini memisahkan tabel fakta (\texttt{f\_violations}) dan tabel dimensi (\texttt{dim\_camera}, \texttt{dim\_time}, \texttt{dim\_violation\_type}) untuk mempercepat kueri agregasi.
+\item \textit{Pemuatan data ke skema bintang}: data dimuat ke PostgreSQL dengan desain \textit{star schema}. Skema ini memisahkan tabel fakta (\texttt{fact\_violations}) dan tabel dimensi (\texttt{dim\_camera}, \texttt{dim\_time}, \texttt{dim\_violation\_type}) untuk mempercepat kueri agregasi.
 \item \textit{Visualisasi dasbor analitik}: antarmuka pemantauan dibangun di Grafana yang terhubung langsung ke \textit{data mart} untuk menyajikan metrik operasional secara interaktif.
 \item \textit{Analisis spasiotemporal dan KPI}: efektivitas sistem dievaluasi melalui KPI, meliputi tren deret waktu (\textit{peak hours}), peta lokasi rawan (\textit{hotspot}), dan matriks kepadatan pelanggaran berbasis \textit{heatmap}.
 \end{enumerate}
