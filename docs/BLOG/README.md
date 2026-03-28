@@ -19,6 +19,17 @@ This folder contains Medium-ready blog drafts in a problem-solution format.
 5. `phase-5-enterprise-readiness-problem-solution.md`
    - Part 5: roadmap from prototype to enterprise-grade operations.
 
+## Bonus Deep Dive
+
+1. `spark-job-workflow-best-practices-audit.md`
+   - Comprehensive walkthrough of Spark job internals and best-practices audit.
+
+2. `ingestion-layer-cctv-to-kafka-best-practices-audit.md`
+   - End-to-end ingestion walkthrough from CCTV frames to Kafka with best-practices audit.
+
+3. `data-warehouse-to-grafana-big-data-analysis-workflow.md`
+   - Comprehensive walkthrough of the analytics path from data warehouse to Grafana panels.
+
 ## Recommended Publish Order
 
 1. `phase-1-architecture-critique-problem-solution.md`
@@ -35,6 +46,15 @@ This folder contains Medium-ready blog drafts in a problem-solution format.
 
 5. `phase-5-enterprise-readiness-problem-solution.md`
    - Theme: roadmap from prototype to enterprise-grade operations.
+
+6. `spark-job-workflow-best-practices-audit.md` (bonus)
+   - Theme: deep technical walkthrough of Structured Streaming internals and hardening backlog.
+
+7. `ingestion-layer-cctv-to-kafka-best-practices-audit.md` (bonus)
+   - Theme: deep technical walkthrough of ingestion internals from source video to Kafka producer.
+
+8. `data-warehouse-to-grafana-big-data-analysis-workflow.md` (bonus)
+   - Theme: deep technical walkthrough of big data analysis from warehouse semantic views to Grafana insights.
 
 ## Quick Publishing Checklist (Per Post)
 
