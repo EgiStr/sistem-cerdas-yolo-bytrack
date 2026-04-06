@@ -84,7 +84,7 @@ otomatis yang langsung menghasilkan analisis lalu lintas adaptif dan terukur.
 \item \textit{Value}: Data perlu menghasilkan nilai guna, misalnya dalam bentuk dasbor analitik untuk mendukung pengambilan keputusan.
 \end{enumerate}
 
-Dalam penelitian ini, tantangan pada aspek \textit{volume} dan \textit{velocity} mendorong penggunaan \textit{stream processing} dibandingkan \textit{batch processing}. Salah satu pendekatan yang relevan adalah \textit{Kappa Architecture}, yang memungkinkan pemrosesan historis dan \textit{real-time} melalui satu alur data \cite{marz2015big}.
+Penelitian ini menghadapi tantangan pada aspek \textit{volume} dan \textit{velocity}, sehingga mendorong penggunaan \textit{stream processing} dibandingkan \textit{batch processing}. Salah satu pendekatan yang relevan adalah \textit{Kappa Architecture}, yang memungkinkan pemrosesan historis dan \textit{real-time} melalui satu alur data \cite{marz2015big}.
 
 \subsection{Arsitektur Streaming: \textit{Kappa Architecture}}
 
@@ -117,14 +117,14 @@ pemrosesan video \textit{real-time} juga telah dilaporkan dalam penelitian
 \cite{ayae2017video}, yang menunjukkan bahwa Kafka mampu menjaga kontinuitas
 aliran data secara stabil.
 
-Secara arsitektural, Kafka menyimpan data sebagai rekaman berurutan di dalam
+Kafka menyimpan data secara arsitektural sebagai rekaman berurutan di dalam
 \textit{topic} yang dibagi ke beberapa \textit{partition}. Mekanisme ini
 memungkinkan proses tulis-baca berlangsung paralel, sehingga \textit{throughput}
 sistem meningkat tanpa mengorbankan latensi. Setiap data memiliki
 \textit{offset} sebagai penanda posisi, sehingga status konsumsi data dapat
 dilacak dengan presisi dan diputar ulang (\textit{replay}) saat dibutuhkan.
 
-Selain skalabilitas, Kafka menyediakan reliabilitas melalui replikasi
+Kafka juga menyediakan reliabilitas melalui replikasi
 \textit{partition} antar-\textit{broker} untuk menjaga ketahanan layanan saat
 terjadi kegagalan simpul. Karakteristik \textit{durable log} dan pola
 \textit{publish-subscribe} ini menjadikan Kafka sesuai sebagai
@@ -211,13 +211,10 @@ Bentuk keluaran model dinyatakan pada Persamaan~\ref{eq:tensor_output}:
 \caption{Ilustrasi mekanisme prediksi \textit{bounding box} pada YOLO \cite{redmon2016you}}
 \label{fig:yolo}
 \end{figure}
-Pada representasi ini, \(x, y\) menyatakan koordinat pusat kotak relatif
-terhadap sel, sedangkan \(w, h\) menyatakan lebar dan tinggi relatif terhadap
-ukuran citra.
 
-Skor \textit{confidence} didefinisikan sebagai probabilitas keberadaan objek
-yang dikalikan dengan ketepatan lokalisasi kotak. Secara matematis,
-\textit{confidence} dinyatakan pada Persamaan~\ref{eq:IOU_revised}:
+Representasi ini menunjukkan bahwa \(x, y\) menyatakan koordinat pusat kotak yang diprediksi secara relatif terhadap sel grid tempat objek terdeteksi. Sementara itu, \(w, h\) menyatakan lebar dan tinggi kotak pembatas secara relatif terhadap ukuran citra masukan, sehingga nilai prediksi tetap terstandarisasi pada berbagai resolusi gambar. Formulasi ini membantu model menjaga konsistensi lokalisasi objek ketika skala objek berubah, sekaligus mempermudah proses konversi ke koordinat absolut pada tahap pascapemrosesan untuk kebutuhan visualisasi dan evaluasi.
+
+Skor \textit{confidence} didefinisikan sebagai kombinasi antara probabilitas keberadaan objek dan ketepatan lokalisasi kotak pembatas. Nilai ini berfungsi sebagai indikator utama untuk menilai seberapa meyakinkan prediksi model pada setiap kandidat deteksi. Semakin tinggi skor \textit{confidence}, semakin besar kemungkinan bahwa objek benar-benar ada dan posisi kotaknya sesuai dengan anotasi acuan. Pada tahap pascapemrosesan, skor ini juga digunakan untuk menyaring prediksi bernilai rendah sebelum proses \textit{non-maximum suppression} (NMS), sehingga hasil deteksi menjadi lebih stabil dan minim duplikasi. Secara matematis, \textit{confidence} dinyatakan pada Persamaan~\ref{eq:IOU_revised}:
 \begin{equation}
 C = \Pr(\text{Object}) \times \text{IoU}(\text{pred}, \text{truth})
 \label{eq:IOU_revised}
@@ -357,9 +354,7 @@ dengan basis data operasional yang berfokus pada transaksi harian,
 \textit{data warehouse} dioptimalkan untuk \textit{query} kompleks, agregasi,
 dan analisis historis \cite{vyas2025demystifying}. Struktur ini memungkinkan
 integrasi data dari berbagai sumber sehingga informasi strategis dapat
-dihasilkan secara lebih komprehensif.
-
-Data di dalam \textit{data warehouse} bersifat terintegrasi, berorientasi
+dihasilkan secara lebih komprehensif. Data di dalam \textit{data warehouse} bersifat terintegrasi, berorientasi
 subjek, historis, dan relatif stabil. Informasi disusun untuk mendukung
 analisis multidimensi, pembacaan tren jangka panjang, serta perbandingan
 antarkurun waktu. Dalam praktik terkini, konsep ini juga diadopsi pada
@@ -367,18 +362,9 @@ lingkungan \textit{cloud} dan \textit{big data} untuk meningkatkan
 skalabilitas serta efisiensi analitik \cite{golfarelli2024bigdata}.
 \subsection{Data Mart}
 
-\textit{Data mart} adalah bagian dari \textit{data warehouse} yang dirancang
-untuk analisis pada satu domain tertentu. Dibandingkan \textit{data
-warehouse} yang mencakup banyak domain, \textit{data mart} memiliki cakupan
-lebih sempit sehingga struktur data lebih sederhana dan aksesnya lebih cepat. \textit{Data mart} tidak ditujukan untuk transaksi harian. Fungsinya adalah
-mendukung analisis multidimensi, ringkasan historis, dan pelaporan analitik.
-Karena itu, pendekatan ini sesuai untuk membaca pola, tren, dan evaluasi
-kinerja dalam horizon menengah hingga panjang.
+\textit{Data mart} merupakan subset dari \textit{data warehouse} yang dirancang untuk kebutuhan analitik pada domain spesifik, bukan untuk pemrosesan transaksi harian (\textit{online transaction processing}/OLTP). Dalam konteks sistem pemantauan pelanggaran helm, rancangan ini memungkinkan penetapan \textit{event grain} yang jelas pada tabel fakta sehingga setiap kejadian terekam secara konsisten dan dapat diaudit. Selain itu, penggunaan tabel dimensi yang dapat digunakan ulang, seperti dimensi kamera, jenis pelanggaran, dan waktu, membentuk struktur deskriptif yang stabil untuk analisis lintas-sudut pandang.
 
-\textit{Data mart} dipilih karena fokus sistem hanya
-pada satu domain, yaitu pelanggaran penggunaan helm. Pilihan ini lebih
-efisien dibandingkan \textit{data warehouse} skala penuh atau
-\textit{data lake} yang melayani banyak domain.
+Dari perspektif performa, \textit{data mart} menyediakan jalur agregasi yang lebih efisien untuk kebutuhan panel Grafana, karena metrik telah dipetakan pada skema relasional yang terarah. Struktur ini sekaligus berfungsi sebagai lapisan semantik yang stabil untuk definisi indikator kinerja utama (KPI), sehingga istilah, rumus, dan konteks analitik tetap konsisten pada seluruh dasbor. Tanpa lapisan \textit{data mart}, kueri analitik harus berulang kali merekonstruksi logika bisnis langsung dari aliran data mentah, yang berisiko meningkatkan latensi, inkonsistensi hasil, dan kompleksitas pemeliharaan sistem.
 
 \subsubsection{Star Schema}
 
@@ -430,20 +416,17 @@ komprehensif.
 
 \subsubsection{Klasifikasi Deteksi: TP, FP, FN, dan TN}
 
-Hasil deteksi model dikelompokkan menjadi empat kategori,
-yaitu \textit{True Positive} (TP), \textit{False Positive} (FP),
-\textit{False Negative} (FN), dan \textit{True Negative} (TN)
-(Gambar~\ref{fig:tp_fp_fn_tn}). Klasifikasi ini menjadi dasar perhitungan
-\textit{Precision} dan \textit{Recall}.
+Formulasi berbasis \textit{confusion matrix} menggunakan elemen $TC_{ij}$ untuk menyatakan jumlah sampel dengan kelas sebenarnya $i$ yang diprediksi sebagai kelas $j$. Pada kasus multikelas dengan $K$ kelas, nilai diagonal $TC_{ii}$ menunjukkan prediksi yang benar untuk kelas $i$, sedangkan elemen di luar diagonal menunjukkan kesalahan antar kelas. Komponen evaluasi untuk kelas target $i$ dituliskan sebagai:
+\begin{equation}
+\begin{aligned}
+TP_i &= TC_{ii}, & FP_i &= \sum_{j \neq i} TC_{ji}, \\
+FN_i &= \sum_{j \neq i} TC_{ij}, & TN_i &= \sum_{p \neq i} \sum_{q \neq i} TC_{pq}
+\end{aligned}
+\end{equation}
 
-\textit{True Positive (TP)} adalah prediksi yang benar terhadap keberadaan
-objek dengan kelas dan posisi yang sesuai dengan anotasi
-\textit{ground truth}. \textit{False Positive} (FP) adalah prediksi terhadap
-objek yang tidak ada atau prediksi dengan kelas yang tidak sesuai.
-\textit{False Negative} (FN) adalah kondisi ketika model gagal mendeteksi
-objek yang sebenarnya terdapat pada citra. \textit{True Negative} (TN) adalah
-area pada citra yang tidak mengandung objek dan juga tidak terdeteksi oleh
-model.
+Makna metriknya dapat dibaca secara sederhana. \textit{True Positive} (TP) adalah jumlah prediksi benar pada kelas yang sedang dianalisis. \textit{False Positive} (FP) adalah sampel dari kelas lain yang salah diprediksi sebagai kelas target. \textit{False Negative} (FN) adalah sampel kelas target yang salah diprediksi ke kelas lain. \textit{True Negative} (TN) adalah seluruh sampel non-target yang juga tidak diprediksi sebagai kelas target. Pada \textit{object detection}, perhitungan ini dilakukan setelah pencocokan kelas dan ambang IoU, sehingga deteksi dihitung TP hanya jika kelas tepat dan lokalisasi memenuhi ambang.
+
+Pada skenario klasifikasi biner (kelas positif dan negatif), komponen evaluasi didefinisikan sebagai berikut: TP merepresentasikan prediksi positif yang benar (positif$\to$positif), FP merepresentasikan prediksi positif yang keliru pada sampel negatif (negatif$\to$positif), FN merepresentasikan sampel positif yang salah diprediksi sebagai negatif (positif$\to$negatif), dan TN merepresentasikan prediksi negatif yang benar (negatif$\to$negatif). Pada skenario klasifikasi tiga kelas (A, B, C) dengan kelas A sebagai target, komponen evaluasi dinyatakan sebagai TP$_A$ = $TC_{AA}$, FP$_A$ = $TC_{BA}+TC_{CA}$, FN$_A$ = $TC_{AB}+TC_{AC}$, sedangkan TN$_A$ mencakup seluruh elemen yang tidak berada pada baris A maupun kolom A. Formulasi tersebut menjadi landasan perhitungan \textit{Precision} dan \textit{Recall} per kelas sebelum dilakukan agregasi ke metrik evaluasi keseluruhan.
 
 \begin{figure}[H]
 \centering
@@ -452,35 +435,35 @@ model.
 \label{fig:tp_fp_fn_tn}
 \end{figure}
 
-Klasifikasi ini memberikan dasar kuantitatif untuk menilai keseimbangan
-antara kemampuan mendeteksi objek relevan dan risiko kesalahan deteksi.
-Hubungan antarkategori penting untuk menafsirkan metrik lanjutan seperti kurva
-\textit{Precision-Recall} dan mAP. Hubungan antara \textit{Precision},
-\textit{Recall}, dan \textit{Intersection over Union} (IoU) ditunjukkan pada
-Gambar~\ref{fig:precision_recall_iou}.
+Klasifikasi tersebut menjadi dasar kuantitatif untuk menilai keseimbangan
+antara kemampuan model mendeteksi objek relevan dan risiko kesalahan deteksi.
+Keterkaitan antarkomponen ini penting untuk menafsirkan metrik lanjutan,
+seperti kurva \textit{Precision-Recall} dan mAP. Relasi antara
+\textit{Precision}, \textit{Recall}, dan \textit{Intersection over Union}
+(IoU) ditunjukkan pada Gambar~\ref{fig:precision_recall_iou}.
 
-Persamaan yang digunakan untuk menghitung \textit{Precision} dan \textit{Recall} didefinisikan sebagai:
+Perhitungan \textit{Precision} dan \textit{Recall} dinyatakan sebagai:
 \begin{equation}
 \text{Precision} = \frac{TP}{TP + FP}, \qquad
 \text{Recall} = \frac{TP}{TP + FN}
 \end{equation}
 
-\textit{Intersection over Union} (IoU) digunakan untuk mengukur kesesuaian
-geometrik antara kotak prediksi dan anotasi \textit{ground truth}, seperti
-pada persamaan berikut:
+\textit{Intersection over Union} (IoU) digunakan untuk mengukur tingkat
+kesesuaian geometrik antara kotak prediksi dan anotasi
+\textit{ground truth}, yang dirumuskan sebagai:
 \begin{equation}
 \text{IoU}(A,B) = \frac{|A \cap B|}{|A \cup B|}
 \end{equation}
 
-Nilai IoU yang tinggi menunjukkan tumpang tindih area yang besar antara
-prediksi dan anotasi, sehingga lokalisasi lebih akurat. Evaluasi berbasis
-\textit{Precision}, \textit{Recall}, dan IoU digunakan bersama untuk
-menghitung metrik agregat seperti AP dan mAP.
+Nilai IoU yang lebih tinggi menunjukkan tumpang tindih area yang lebih besar
+antara prediksi dan anotasi, sehingga ketepatan lokalisasi objek menjadi lebih
+baik. Kombinasi evaluasi berbasis \textit{Precision}, \textit{Recall}, dan IoU
+kemudian digunakan untuk menghitung metrik agregat, terutama AP dan mAP.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{gambar/object-detection-metrics_3.jpg}
-\caption{Hubungan antara Precision, Recall, dan Intersection over Union (IoU) pada sistem deteksi objek. IoU dihitung berdasarkan area tumpang tindih antara kotak prediksi dan anotasi \textit{ground truth} \cite{labelyourdata2024metrics}.}
+\caption{Hubungan antara \textit{Precision}, \textit{Recall}, dan \textit{Intersection over Union} (IoU) pada sistem deteksi objek. Nilai IoU dihitung dari area tumpang tindih antara kotak prediksi dan anotasi \textit{ground truth} \cite{labelyourdata2024metrics}.}
 \label{fig:precision_recall_iou}
 \end{figure}
 

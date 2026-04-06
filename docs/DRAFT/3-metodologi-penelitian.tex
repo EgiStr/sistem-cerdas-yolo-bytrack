@@ -22,7 +22,7 @@ Pengembangan dan pengujian sistem dilakukan pada satu unit laptop dengan spesifi
 \end{table}
 
 \section{Deskripsi Data}
-
+Subbab ini menjelaskan deskripsi data yang digunakan dalam penelitian, meliputi jenis dan sumber data, proses anotasi, serta strategi augmentasi. Uraian rinci setiap aspek disajikan pada subsubbab berikutnya sebagai dasar pembentukan dataset dan evaluasi model.
 \subsection{Jenis dan Sumber Data}
 Data yang digunakan dalam penelitian ini dikategorikan menjadi dua jenis utama berdasarkan asal dan perannya dalam sistem, yaitu data primer dan data sekunder.
 
@@ -79,23 +79,30 @@ Sistem dibangun menggunakan \textit{Kappa Architecture} \cite{kreps2014questioni
 
 \subsection{Data Source Layer}
 Lapisan ini merupakan sumber utama data video dari kamera CCTV di area pemantauan. Setiap kamera memiliki parameter unik, seperti \textit{frame rate}, resolusi, serta posisi geospasial yang direpresentasikan dalam basis data \textit{dim\_camera}. Data ini menjadi masukan utama untuk sistem \textit{Ingestion Service} di lapisan berikutnya.
+Pada tahap ini juga dilakukan sinkronisasi identitas kamera agar setiap aliran video dapat ditelusuri secara konsisten hingga tahap pelaporan.
 
 \subsection{Ingestion \& Edge Intelligence Layer}
 Lapisan ini bertanggung jawab untuk akuisisi dan pra-pemrosesan \textit{frame} video dari sumber CCTV. \textit{Ingestion Service} dikembangkan menggunakan Python dan OpenCV, serta berjalan sebagai \textit{daemon} untuk tiap kamera.
+Selain itu, proses ini menambahkan stempel waktu dan metadata teknis pada setiap \textit{frame} untuk menjaga keterlacakan data antar-lapisan.
 
 \subsection{Buffering Layer}
 Lapisan ini menggunakan \textit{Apache Kafka} sebagai \textit{message broker} utama yang menjamin keandalan (\textit{reliability}) dan skalabilitas (\textit{scalability}) aliran data. Kafka memisahkan \textit{producer} (\textit{edge nodes}) dan \textit{consumer} (Spark Streaming) agar sistem tetap responsif.
+Topik dan partisi disusun per sumber kamera untuk menjaga urutan pesan sehingga pemrosesan \textit{event} tetap deterministik.
 
 \subsection{Stream Processing Layer}
 Lapisan ini menangani analisis data secara \textit{real-time} menggunakan \textit{Apache Spark Structured Streaming}. \textit{Pipeline} ini bertanggung jawab untuk memproses \textit{event} yang diterima dari Kafka.
+Tahap ini juga menerapkan validasi skema, deduplikasi, dan agregasi waktu singkat sebelum data ditulis ke penyimpanan analitik.
 
 \subsection{Persistence Layer}
 Hasil akhir pelanggaran ditulis ke \textit{data mart} dengan desain skema bintang (\textit{star schema}) untuk mendukung analisis multidimensi.
+Penyimpanan dilakukan secara \textit{upsert} agar data terbaru tetap konsisten tanpa menghasilkan duplikasi pada tabel fakta.
 
 \subsection{Presentation Layer}
 Lapisan ini menggunakan \textit{Grafana Dashboard} untuk penyajian visual hasil analitik. Visualisasi ini membantu tim manajemen dalam pemantauan dan pengambilan keputusan berbasis data secara \textit{real-time}.
+Dashboard juga menyediakan filter waktu dan lokasi kamera agar analisis operasional dapat dilakukan lebih cepat dan terarah.
 
 \section{Perancangan Model YOLOv8 dan ByteTrack}
+Section ini menjelaskan perancangan model deteksi dan pelacakan, mulai dari proses pelatihan YOLOv8 hingga integrasi ByteTrack pada tahap inferensi.
 
 \subsection{Pelatihan Model YOLOv8}
 Model YOLOv8s yang telah dilatih pada dataset COCO disesuaikan ulang melalui proses \textit{fine-tuning} menggunakan dataset kustom ITERA pada \textit{framework} Ultralytics. Proses ini menghasilkan berkas model \textit{best.pt} dengan bobot optimal untuk inferensi pada lapisan \textit{Ingestion \& Edge Intelligence}.
@@ -128,12 +135,15 @@ Rangkaian proses integrasi sistem adalah sebagai berikut:
 \end{enumerate}
 
 \section{Rancangan Basis Data dan Skema Data Mart}
+Bagian ini menjelaskan rancangan \textit{data mart} yang mencakup pendekatan \textit{data-driven} dan desain skema bintang sebagai dasar analisis pelanggaran.
 
 \subsection{Pendekatan Data-Driven Data Mart}
-Pendekatan \textit{data-driven} digunakan agar struktur \textit{data mart} langsung merekam \textit{event} yang dihasilkan sistem deteksi video, bukan berdasarkan asumsi kebutuhan bisnis semata. Pada pendekatan ini, \textit{event} pelanggaran (misalnya \texttt{DRIVER\_NO\_HELMET}) menjadi unit data utama. Tabel fakta (\texttt{fact\_violations}) menyimpan setiap kejadian secara langsung, sedangkan tabel dimensi menambahkan konteks deskriptif seperti waktu, lokasi, dan jenis pelanggaran. Desain ini membuat analisis dan pelaporan tetap berbasis bukti observasi aktual.
+Pendekatan \textit{data-driven} digunakan agar struktur \textit{data mart} dibentuk dari karakteristik data aktual yang dihasilkan pipeline deteksi, bukan dari asumsi kebutuhan pelaporan semata. Dengan pendekatan ini, setiap \textit{event} pelanggaran (misalnya \texttt{DRIVER\_NO\_HELMET}) diperlakukan sebagai unit observasi utama yang memiliki identitas unik, waktu kejadian, sumber kamera, serta atribut kepercayaan model. Konsekuensinya, desain skema lebih adaptif terhadap perubahan pola data lapangan, misalnya perubahan kepadatan \textit{event}, variasi kualitas deteksi, atau penambahan kamera baru.
+
+Implementasi rancangan dilakukan dengan menempatkan \texttt{fact\_violations} sebagai pusat penyimpanan \textit{event-level data}, sedangkan \texttt{dim\_time}, \texttt{dim\_camera}, dan \texttt{dim\_violation\_type} berfungsi sebagai pengaya konteks analitik. Strategi ini memungkinkan analisis granular (per kejadian) sekaligus agregatif (per jam, per lokasi, atau per jenis pelanggaran) tanpa kehilangan keterlacakan data sumber. Untuk menjaga kualitas data, pemuatan fakta menerapkan deduplikasi \textit{event\_id}, validasi relasi kunci dimensi, dan mekanisme \textit{upsert} agar pembaruan data tetap konsisten, idempoten, serta siap digunakan oleh kueri dashboard real-time dan historis.
 
 \subsection{Desain Skema Bintang (Star Schema)}
-Desain skema bintang secara visual digambarkan pada Gambar~\ref{fig:stardesign}. Desain ini menunjukkan hubungan antara satu tabel fakta pusat (\texttt{fact\_violations}) dengan tabel-tabel dimensi yang mengelilinginya.
+Desain skema bintang secara visual ditunjukkan pada Gambar~\ref{fig:stardesign}. Pada rancangan ini, \texttt{fact\_violations} berperan sebagai tabel fakta pusat yang menyimpan setiap kejadian pelanggaran, sedangkan tabel dimensi di sekelilingnya menyimpan atribut deskriptif seperti waktu, lokasi kamera, dan jenis pelanggaran. Pola pemisahan ini membuat kueri analitik lebih efisien karena proses agregasi dapat dilakukan langsung dari tabel fakta dengan konteks yang konsisten dari tabel dimensi. Selain itu, struktur ini memudahkan pengembangan dashboard karena indikator operasional dapat dibentuk kembali untuk berbagai kebutuhan pemantauan tanpa mengubah struktur data inti.
 
 \begin{figure}[H]
 \centering

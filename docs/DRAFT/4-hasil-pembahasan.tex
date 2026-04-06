@@ -16,7 +16,7 @@ Tahap fundamental dalam membangun arsitektur sistem pengawasan cerdas ini adalah
 % ------------------------------------------------------------
 
 Tahap awal pengembangan model diawali dengan analisis eksploratif terhadap dataset mentah dari tangkapan kamera CCTV. Dataset ini terdiri atas 390 citra unik dengan ukuran median $1280 \times 720$ piksel dan total 2.369 anotasi objek. Rincian distribusi anotasi tiap objek disajikan pada Tabel~\ref{tab:distribusi-objek}, dengan rata-rata 6,1 anotasi per citra.
-\vspace{1\baselineskip}
+
 \begin{table}[htbp]
   \centering
   \caption{Distribusi anotasi objek pada dataset awal.}
@@ -45,7 +45,7 @@ Selain distribusi kuantitatif, analisis posisi kemunculan objek di bidang pandan
 \label{fig:heatmap-per-class}
 \end{figure}
 
-Berdasarkan Gambar~\ref{fig:heatmap-per-class}, seluruh objek menunjukkan pola lokalisasi yang asimetris dan terkonsentrasi pada area tengah hingga kanan atas citra. Konsentrasi anotasi ini mencerminkan lintasan kendaraan roda dua di gerbang masuk sekaligus menunjukkan minimnya anotasi gangguan pada area latar yang pasif, seperti langit, trotoar, dan jalur berlawanan. Dalam konteks \textit{computer vision} untuk sistem pemantauan, pembatasan sebaran spasial melalui ekstraksi \textit{Region of Interest} (ROI) berdasarkan kontur jalan terbukti penting untuk mengurangi pemrosesan latar belakang yang tidak relevan \cite{alghamdi2023vehicle}. Kondisi ini membantu YOLOv8 memusatkan komputasi pada area yang lebih bermakna. Sebaran termal objek pelanggar (\texttt{DRIVER\_NO\_HELMET}) yang sedikit lebih meluas ke kiri juga mengindikasikan kemungkinan pola manuver tertentu. Temuan ini menunjukkan bahwa model tidak hanya mengenali fitur objek, tetapi juga menangkap pola spasial perilaku berkendara. Dengan area komputasi yang lebih fokus, potensi peningkatan presisi dan penurunan deteksi palsu (\textit{false positive}) menjadi lebih besar pada skenario inferensi waktu nyata \cite{yolov8snakevision2023}.
+Berdasarkan Gambar~\ref{fig:heatmap-per-class}, seluruh objek menunjukkan pola lokalisasi yang asimetris dan terkonsentrasi pada area tengah hingga kanan atas citra. Konsentrasi anotasi ini mencerminkan lintasan kendaraan roda dua di gerbang masuk sekaligus menunjukkan minimnya anotasi gangguan pada area latar yang pasif, seperti langit, trotoar, dan jalur berlawanan. Dalam konteks \textit{computer vision} untuk sistem pemantauan, pembatasan sebaran spasial melalui ekstraksi \textit{Region of Interest} (ROI) berdasarkan kontur jalan terbukti penting untuk mengurangi pemrosesan latar belakang yang tidak relevan. Kondisi ini membantu YOLOv8 memusatkan komputasi pada area yang lebih bermakna. Sebaran termal objek pelanggar (\texttt{DRIVER\_NO\_HELMET}) yang sedikit lebih meluas ke kiri juga mengindikasikan kemungkinan pola manuver tertentu. Temuan ini menunjukkan bahwa model tidak hanya mengenali fitur objek, tetapi juga menangkap pola spasial perilaku berkendara. Dengan area komputasi yang lebih fokus, potensi peningkatan presisi dan penurunan deteksi palsu (\textit{false positive}) menjadi lebih besar pada skenario inferensi waktu nyata.
 
 % ------------------------------------------------------------
 % ------------------------------------------------------------
@@ -64,7 +64,7 @@ Strategi augmentasi yang diterapkan bertujuan untuk mereplikasi gangguan visual 
 \label{fig:augmentasi-visual}
 \end{figure}
 
-Berdasarkan Gambar~\ref{fig:augmentasi-visual}, setiap transformasi geometris dan fotometrik memberikan kontribusi spesifik terhadap ketahanan model. Transformasi spasial berupa rotasi ($-8^\circ$ hingga $+8^\circ$) dan \textit{shear} ($\pm 10^\circ$), yang terlihat pada Gambar~\ref{fig:augmentasi-visual}(a) dan (b), mensimulasikan pergeseran sudut pandang dan inkonsistensi posisi kamera akibat getaran tiang atau hembusan angin. Penyesuaian ini memaksa model deteksi untuk mampu mengenali fitur spasial kendaraan tanpa bergantung pada orientasi horizon yang sempurna. Selanjutnya, modifikasi fotometrik melalui penyesuaian pencahayaan (\textit{exposure} $\pm 10\%$) dan penambahan \textit{noise} (hingga 1,09\%) merepresentasikan fluktuasi iluminasi harian dan kondisi cuaca, seperti yang ditunjukkan pada Gambar~\ref{fig:augmentasi-visual}(c) dan (e). Modifikasi ini secara krusial mencegah model mengalami \textit{overfitting} terhadap nilai intensitas warna spesifik pada dataset. Sebagai hasilnya, model terdorong untuk mengekstraksi representasi semantik yang lebih kuat, seperti kontur kendaraan atau bentuk atribut pengendara, alih-alih sekadar mencocokkan pola piksel warna \cite{amin2022traffic}. Pada aspek dinamika objek, Gambar~\ref{fig:augmentasi-visual}(d) dan (f) menunjukkan efek \textit{Gaussian blur} (hingga 1,4 piksel) dan \textit{motion blur}. Pada skenario pemantauan lalu lintas nyata, objek seperti sepeda motor sering melaju dengan kecepatan yang melampaui kemampuan rana kamera (\textit{shutter speed}), sehingga menghasilkan artefak visual yang kabur. Penambahan distorsi fokus dan artefak gerak ini esensial agar model mampu mempertahankan akurasi deteksi lintas bingkai waktu (\textit{frame}), meskipun kualitas fitur visual target terdegradasi secara sementara \cite{wang2019vehicle}.
+Berdasarkan Gambar~\ref{fig:augmentasi-visual}, setiap transformasi geometris dan fotometrik memberikan kontribusi spesifik terhadap ketahanan model. Transformasi spasial berupa rotasi ($-8^\circ$ hingga $+8^\circ$) dan \textit{shear} ($\pm 10^\circ$), yang terlihat pada Gambar~\ref{fig:augmentasi-visual}(a) dan (b), mensimulasikan pergeseran sudut pandang dan inkonsistensi posisi kamera akibat getaran tiang atau hembusan angin. Penyesuaian ini memaksa model deteksi untuk mampu mengenali fitur spasial kendaraan tanpa bergantung pada orientasi horizon yang sempurna. Selanjutnya, modifikasi fotometrik melalui penyesuaian pencahayaan (\textit{exposure} $\pm 10\%$) dan penambahan \textit{noise} (hingga 1,09\%) merepresentasikan fluktuasi iluminasi harian dan kondisi cuaca, seperti yang ditunjukkan pada Gambar~\ref{fig:augmentasi-visual}(c) dan (e). Modifikasi ini secara krusial mencegah model mengalami \textit{overfitting} terhadap nilai intensitas warna spesifik pada dataset. Sebagai hasilnya, model terdorong untuk mengekstraksi representasi semantik yang lebih kuat, seperti kontur kendaraan atau bentuk atribut pengendara, alih-alih sekadar mencocokkan pola piksel warna \cite{amin2022traffic}. Pada aspek dinamika objek, Gambar~\ref{fig:augmentasi-visual}(d) dan (f) menunjukkan efek \textit{Gaussian blur} (hingga 1,4 piksel) dan \textit{motion blur}. Pada skenario pemantauan lalu lintas nyata, objek seperti sepeda motor sering melaju dengan kecepatan yang melampaui kemampuan rana kamera (\textit{shutter speed}), sehingga menghasilkan artefak visual yang kabur. Penambahan distorsi fokus dan artefak gerak ini esensial agar model mampu mempertahankan akurasi deteksi lintas bingkai waktu (\textit{frame}), meskipun kualitas fitur visual target terdegradasi secara sementara.
 
 % ------------------------------------------------------------
 \subsection{Konfigurasi Pemisahan Dataset dan Dinamika Pelatihan}
@@ -77,7 +77,7 @@ Berdasarkan Gambar~\ref{fig:training-graphs}, proses konvergensi pada data pelat
 
 Pada fase pertengahan (\textit{epoch} 50--150), kurva validasi mengalami fluktuasi dan beberapa lonjakan. Kondisi ini menunjukkan bahwa kemampuan generalisasi spasial belum sepenuhnya stabil. Ketika sensitivitas deteksi meningkat, model dapat menghasilkan prediksi pada objek sekunder di luar \textit{Region of Interest} (ROI), misalnya tekstur latar yang menyerupai helm atau motor. Dampaknya, nilai \textit{false positive} dan galat ikut meningkat. Temuan ini sejalan dengan Zheng dkk. (2023) yang menyatakan bahwa lonjakan \textit{bounding box loss} pada fase menengah pengawasan statis (CCTV) merupakan bagian dari proses penyesuaian sebelum pemisahan objek utama dan latar menjadi lebih baik \cite{zheng2023improved}.
 
-Walaupun sempat berfluktuasi, model menunjukkan kemampuan koreksi yang baik. Melalui pembaruan bobot berkelanjutan, fluktuasi mereda pada sepertiga akhir pelatihan (mendekati 300 \textit{epoch}), ditandai kurva validasi yang kembali stabil tanpa gejala \textit{overfitting}. Hasil ini menunjukkan bahwa model YOLOv8 semakin tepat mempelajari batas spasial lajur kendaraan. Dampaknya, model lebih fokus pada RoI yang relevan dan mengurangi respons terhadap anomali di luar area jalan, sehingga keandalan sistem analitik lalu lintas otomatis tetap terjaga \cite{li2023yolov8}.
+Walaupun sempat berfluktuasi, model menunjukkan kemampuan koreksi yang baik. Melalui pembaruan bobot berkelanjutan, fluktuasi mereda pada sepertiga akhir pelatihan (mendekati 300 \textit{epoch}), ditandai kurva validasi yang kembali stabil tanpa gejala \textit{overfitting}. Hasil ini menunjukkan bahwa model YOLOv8 semakin tepat mempelajari batas spasial lajur kendaraan. Dampaknya, model lebih fokus pada RoI yang relevan dan mengurangi respons terhadap anomali di luar area jalan, sehingga keandalan sistem analitik lalu lintas otomatis tetap terjaga.
 
 \begin{figure}[H]
 \centering
@@ -91,7 +91,7 @@ Walaupun sempat berfluktuasi, model menunjukkan kemampuan koreksi yang baik. Mel
 % ============================================================
 
 Hasil pengujian menunjukkan bahwa model deteksi memiliki kinerja yang memadai untuk implementasi operasional. Evaluasi agregat dilakukan pada himpunan data validasi (\textit{validation set}) menggunakan metrik standar visi komputer, sebagaimana ditunjukkan pada Tabel~\ref{tab:metrik-validasi}.
-\vspace{1\baselineskip}
+
 % --- EVIDENCE 1 ---
 \begin{table}[htbp]
 \centering
@@ -111,12 +111,12 @@ Hasil pengujian menunjukkan bahwa model deteksi memiliki kinerja yang memadai un
 % --- ANALITIK 1 ---
 Analisis pada Tabel~\ref{tab:metrik-validasi} menunjukkan keseimbangan yang baik antara ketepatan prediksi (\textit{precision} 87,5\%) dan sensitivitas deteksi objek (\textit{recall} 86,5\%). Selisih kedua metrik yang hanya 1,0 poin menandakan bahwa model tidak terlalu agresif maupun terlalu konservatif dalam mendeteksi objek. Jika kedua metrik digabungkan, skor F1 berada pada kisaran 87,0\%. Temuan ini menunjukkan bahwa performa klasifikasi dan lokalisasi sudah berada pada tingkat yang stabil.
 
-Kinerja tersebut juga didukung oleh pemanfaatan \textit{Region of Interest} (ROI). Pembatasan area deteksi melalui ROI membantu mengurangi gangguan latar belakang yang tidak relevan. Dampaknya, jumlah deteksi positif palsu (\textit{false positives}) dapat ditekan dan nilai \textit{precision} tetap terjaga. Dalam konteks operasional, \textit{precision} di atas 85\% penting untuk menurunkan frekuensi alarm palsu agar integritas data pada gudang analitik \textit{streaming} tetap terjaga \cite{jocher2023ultralytics}.
+Kinerja tersebut juga didukung oleh pemanfaatan \textit{Region of Interest} (ROI). Pembatasan area deteksi melalui ROI membantu mengurangi gangguan latar belakang yang tidak relevan. Dampaknya, jumlah deteksi positif palsu (\textit{false positives}) dapat ditekan dan nilai \textit{precision} tetap terjaga. Dalam konteks operasional, \textit{precision} di atas 85\% penting untuk menurunkan frekuensi alarm palsu agar integritas data pada gudang analitik \textit{streaming} tetap terjaga.
 
 Nilai \textit{Mean Average Precision} (mAP@50) sebesar 91,4\% sejalan dengan temuan Doria Usta dkk. (2025) yang menyatakan bahwa YOLOv8 memiliki kemampuan ekstraksi fitur spasial yang kuat untuk pemantauan lalu lintas padat \cite{doriausta2025intelligent}. Namun, nilai \textit{precision} dan \textit{recall} yang masih di bawah 90\% menunjukkan bahwa tantangan utama masih berada pada objek kecil dan fitur yang ambigu. Perbedaan ukuran \textit{bounding box} antara badan sepeda motor dan area kepala pengendara cukup ekstrem. Saat objek berada jauh dari kamera, informasi visual pada area kepala menjadi terbatas. Kondisi ini meningkatkan peluang kebingungan model saat membedakan pengendara berhelm, bertopi, atau berambut tebal. Meski demikian, nilai \textit{recall} 86,5\% tetap menunjukkan bahwa sistem cukup andal dalam menekan pelanggaran yang tidak terdeteksi (\textit{false negatives}).
 
-Untuk menilai kemampuan generalisasi model pada variasi visual yang belum pernah dilihat, dilakukan pengujian per objek menggunakan himpunan data uji (\textit{test set}). Rincian metrik \textit{Average Precision} (AP) pada ambang IoU 50\% untuk tiap objek target disajikan pada Tabel~\ref{tab:metrik-test-objek}.
-\vspace{1\baselineskip}
+Kemampuan generalisasi model terhadap variasi visual yang belum pernah dilihat dinilai melalui pengujian per objek menggunakan himpunan data uji (\textit{test set}). Rincian metrik \textit{Average Precision} (AP) pada ambang IoU 50\% untuk tiap objek target disajikan pada Tabel~\ref{tab:metrik-test-objek}.
+
 % --- EVIDENCE 2 ---
 \begin{table}[htbp]
 \centering
@@ -137,7 +137,7 @@ Untuk menilai kemampuan generalisasi model pada variasi visual yang belum pernah
 % --- ANALITIK 2 ---
 Berdasarkan Tabel~\ref{tab:metrik-test-objek}, terlihat variasi kinerja yang mencerminkan perbedaan kompleksitas fitur visual antarobjek. Objek \texttt{MOTORCYCLE} mencatat AP tertinggi, yaitu 94,0\%. Capaian ini wajar karena objek motor berukuran lebih besar, menempati area piksel dominan, dan memiliki bentuk geometris yang relatif konsisten \cite{alghamdi2023vehicle}. Sebaliknya, AP pada objek atribut kepala lebih rendah. Selisih 7,0 poin antara \texttt{MOTORCYCLE} dan \texttt{DRIVER\_HELMET} menunjukkan bahwa tantangan utama model bukan pada deteksi objek besar, melainkan pada klasifikasi atribut mikro.
 
-Pada objek atribut pengendara, model teramati lebih presisi dalam mendeteksi \texttt{DRIVER\_NO\_HELMET} (90,0\%) dibandingkan \texttt{DRIVER\_HELMET} (87,0\%). Selisih 3,0 poin ini mengindikasikan bahwa fitur visual \textit{tidak berhelm} lebih mudah dipelajari dibandingkan variasi tampilan helm di lapangan. Keragaman bentuk, warna, dan tekstur helm, ditambah pantulan cahaya (\textit{glare}) serta oklusi parsial pada lalu lintas padat, dapat menurunkan keterlihatan fitur dan memicu kesalahan klasifikasi (\textit{misclassification}) \cite{shoman2024enforcing}.
+Pada objek atribut pengendara, model teramati lebih presisi dalam mendeteksi \texttt{DRIVER\_NO\_HELMET} (90,0\%) dibandingkan \texttt{DRIVER\_HELMET} (87,0\%). Selisih 3,0 poin ini mengindikasikan bahwa fitur visual \textit{tidak berhelm} lebih mudah dipelajari dibandingkan variasi tampilan helm di lapangan. Keragaman bentuk, warna, dan tekstur helm, ditambah pantulan cahaya (\textit{glare}) serta oklusi parsial pada lalu lintas padat, dapat menurunkan keterlihatan fitur dan memicu kesalahan klasifikasi (\textit{misclassification}).
 
 Secara keseluruhan, nilai mAP 90,0\% menegaskan bahwa modul visi komputer telah beroperasi stabil pada data uji. Artinya, model cukup tangguh untuk diintegrasikan dengan algoritma pelacakan spasio-temporal \textit{ByteTrack} dalam purwarupa waktu nyata di Institut Teknologi Sumatera. Pada tahap lanjutan, peningkatan dapat difokuskan pada penguatan deteksi atribut kepala agar kesenjangan performa antarobjek semakin kecil.
 
@@ -238,7 +238,7 @@ Analisis pada Gambar~\ref{fig:pipeline-flow} menunjukkan bahwa pendekatan pemros
 
 Pada tahap awal, modul akuisisi mengubah \textit{frame} video menjadi matriks numerik BGR berdimensi $1280 \times 720 \times 3$ piksel, lalu menstandarkannya ke ukuran $640 \times 640$ piksel. Inferensi YOLOv8 kemudian mengubah matriks tersebut menjadi representasi berupa koordinat \textit{bounding box}, skor keyakinan (\textit{confidence}), dan objek target. Cuplikan hasil ekstraksi fitur spasial pada \textit{frame} awal pengujian disajikan pada Tabel~\ref{tab:output-yolo}.
 
-\vspace{1\baselineskip}
+
 
 \begin{table}[htbp]
 \centering
@@ -257,19 +257,22 @@ Pada tahap awal, modul akuisisi mengubah \textit{frame} video menjadi matriks nu
 \end{tabular}
 \end{table}
 
-Analisis pada Tabel~\ref{tab:output-yolo} menunjukkan efisiensi komputasi yang tinggi pada arsitektur pendeteksi satu tahap. Transformasi dari piksel menjadi larik parameter numerik menunjukkan reduksi ukuran data yang signifikan. Redmon dkk. (2016) menegaskan bahwa penyederhanaan deteksi menjadi regresi spasial memungkinkan model mempertahankan laju bingkai tinggi tanpa menurunkan akurasi lokalisasi objek \cite{redmon2016you}. Kemampuan kompresi semantik ini menjadi prasyarat agar sistem dapat berjalan waktu nyata pada perangkat keras terbatas \cite{alunjati2025intersection}.
+Analisis pada Tabel~\ref{tab:output-yolo} menunjukkan efisiensi komputasi yang tinggi pada arsitektur pendeteksi satu tahap. Transformasi dari piksel menjadi larik parameter numerik menunjukkan reduksi ukuran data yang signifikan. Redmon dkk. (2016) menegaskan bahwa penyederhanaan deteksi menjadi regresi spasial memungkinkan model mempertahankan laju bingkai tinggi tanpa menurunkan akurasi lokalisasi objek \cite{redmon2016you}. Kemampuan kompresi semantik ini menjadi prasyarat agar sistem dapat berjalan waktu nyata pada perangkat keras terbatas.
 
 % ------------------------------------------------------------------
 \subsubsection{Tahap 3 \& 4: Pelacakan Multi-Objek dan Asosiasi Spasial (IoA)}
 \label{subsubsec:stage3-4}
 
 Hasil evaluasi tahap integrasi menunjukkan bahwa keluaran YOLOv8 yang diproses oleh ByteTrack menghasilkan identitas persisten (\texttt{Track ID}) antar-bingkai. Selanjutnya, sistem menghitung metrik \textit{Intersection over Area} (IoA) untuk memvalidasi relasi fisik antara pengendara dan kendaraan bermotor dengan ambang filter $\geq 0{,}2$. Ringkasan status validasi asosiasi spasial beserta identitas entitas yang dipertahankan disajikan pada Tabel~\ref{tab:output-bytetrack-ioa}.
-\vspace{1\baselineskip}
+
+Analisis metrik IoA pada Tabel~\ref{tab:output-bytetrack-ioa} mengonfirmasi efektivitas mekanisme penyaringan spasial dalam mereduksi anomali deteksi. Metode ini andal untuk membedakan pengendara aktif dari pejalan kaki di sekitar area lalu lintas. Implementasi asosiasi dua tahap pada ByteTrack tidak hanya mempertahankan persistensi identitas saat terjadi oklusi, tetapi juga menjaga stabilitas lokalisasi spasial objek. Pendekatan heuristik ganda ini (ByteTrack dan IoA) menurunkan tingkat positif palsu (\textit{false positive}) sebelum data diproses oleh modul penentu jenis pelanggaran.
+
 \begin{table}[htbp]
 \centering
 \caption{Hasil pemrosesan ByteTrack dan perhitungan IoA. Setiap objek kini memiliki identitas persisten (\textit{Track ID}) dan divalidasi posisi berkendaranya secara spasial.}
 \label{tab:output-bytetrack-ioa}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{cclcc}
 \toprule
 \textbf{Track ID} & \textbf{Kategori Objek} & \textbf{Relasi Asosiasi} & \textbf{Skor IoA} & \textbf{Status Validasi} \\
@@ -280,9 +283,8 @@ Hasil evaluasi tahap integrasi menunjukkan bahwa keluaran YOLOv8 yang diproses o
 4 & \texttt{DRIVER\_HELMET}  & Menunggangi ID 1 & 0.5996 & Validasi sukses (\checkmark) \\
 \bottomrule
 \end{tabular}
+}
 \end{table}
-
-Analisis metrik IoA pada Tabel~\ref{tab:output-bytetrack-ioa} mengonfirmasi efektivitas mekanisme penyaringan spasial dalam mereduksi anomali deteksi. Metode ini andal untuk membedakan pengendara aktif dari pejalan kaki di sekitar area lalu lintas. Implementasi asosiasi dua tahap pada ByteTrack tidak hanya mempertahankan persistensi identitas saat terjadi oklusi, tetapi juga menjaga stabilitas lokalisasi spasial objek \cite{zhang2022bytetrack}. Pendekatan heuristik ganda ini (ByteTrack dan IoA) menurunkan tingkat positif palsu (\textit{false positive}) sebelum data diproses oleh modul penentu jenis pelanggaran \cite{liu2025vehicle}.
 
 % ------------------------------------------------------------------
 \subsubsection{Tahap 5: Validasi Temporal (N-Frame) dan Deduplikasi}
@@ -327,22 +329,20 @@ Ambang $N=3$ Tercapai $\Rightarrow$ Kirim Event
 \label{fig:streak-timeline}
 \end{figure}
 
-Evaluasi filter N-\textit{frame} pada Gambar~\ref{fig:streak-timeline} menunjukkan bahwa pencatatan kejadian menjadi lebih andal. Prediksi yang sempat berubah karena pantulan cahaya, bayangan, atau gangguan visual singkat dapat disaring dengan ambang waktu ini. Deduplikasi per entitas juga diperlukan agar satu pelanggaran tidak tercatat berulang. Tanpa mekanisme tersebut, satu pengendara tanpa helm yang melintas selama 5 detik pada 15 FPS dapat tercatat hingga 75 kali, sehingga ringkasan data pada dasbor berisiko menjadi bias \cite{zaharia2018structured}.
+Evaluasi filter N-\textit{frame} pada Gambar~\ref{fig:streak-timeline} menunjukkan bahwa pencatatan kejadian menjadi lebih andal. Prediksi yang sempat berubah karena pantulan cahaya, bayangan, atau gangguan visual singkat dapat disaring dengan ambang waktu ini. Deduplikasi per entitas juga diperlukan agar satu pelanggaran tidak tercatat berulang. Tanpa mekanisme tersebut, satu pengendara tanpa helm yang melintas selama 5 detik pada 15 FPS dapat tercatat hingga 75 kali, sehingga ringkasan data pada dasbor berisiko menjadi bias.
 
 % ------------------------------------------------------------------
 \subsubsection{Tahap 6: Serialisasi Data Kejadian ke Format JSON}
 \label{subsubsec:stage6}
 
 Hasil pengolahan tahap akhir pada simpul tepi menunjukkan bahwa kejadian pelanggaran yang telah lolos uji validitas berhasil diserialisasi ke dalam format JavaScript Object Notation (JSON). Struktur data ringan ini merangkum dimensi spasial, temporal, dan identitas, kemudian dipublikasikan ke topik Apache Kafka dengan kompresi Snappy. Format muatan data kejadian yang dihasilkan oleh rangkaian pemrosesan disajikan pada Tabel~\ref{tab:json-output}.
-
-Evaluasi terhadap format serialisasi keluaran (Tabel~\ref{tab:json-output}) menunjukkan bahwa sistem berhasil mengekstraksi dan menyematkan metadata esensial. Penggunaan kombinasi UUID (\textit{Universally Unique Identifier}) dan stempel waktu (\textit{timestamp}) berpresisi tinggi menjamin ketertelusuran data pada arsitektur hulu-ke-hilir (\textit{end-to-end}). Penetapan skema kejadian yang konsisten dan ringkas merupakan fondasi penting dalam arsitektur aliran data. Hal ini memungkinkan klaster pialang pesan dan mesin analitik, seperti Apache Spark, mengonsumsi, mendistribusikan, dan menyimpan aliran data berskala besar tanpa menyebabkan kelebihan beban memori maupun saturasi jaringan \cite{zaharia2018structured}.
-\vspace{1\baselineskip}
 \begin{table}[htbp]
 \centering
 \caption{Struktur muatan data (\textit{JSON event payload}) akhir yang dikirimkan ke Kafka. Data operasional yang dihasilkan kaya dimensi untuk kebutuhan agregasi analitik.}
 \label{tab:json-output}
-\small
-\begin{tabular}{lll}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.18\textwidth} p{0.24\textwidth} p{0.46\textwidth}}
 \toprule
 \textbf{Nama Field} & \textbf{Contoh Nilai (Aktual)} & \textbf{Keterangan Dimensi Data} \\
 \midrule
@@ -358,6 +358,8 @@ Evaluasi terhadap format serialisasi keluaran (Tabel~\ref{tab:json-output}) menu
 \bottomrule
 \end{tabular}
 \end{table}
+Evaluasi terhadap format serialisasi keluaran (Tabel~\ref{tab:json-output}) menunjukkan bahwa sistem berhasil mengekstraksi dan menyematkan metadata esensial. Penggunaan kombinasi UUID (\textit{Universally Unique Identifier}) dan stempel waktu (\textit{timestamp}) berpresisi tinggi menjamin ketertelusuran data pada arsitektur hulu-ke-hilir (\textit{end-to-end}). Penetapan skema kejadian yang konsisten dan ringkas merupakan fondasi penting dalam arsitektur aliran data. Hal ini memungkinkan klaster pialang pesan dan mesin analitik, seperti Apache Spark, mengonsumsi, mendistribusikan, dan menyimpan aliran data berskala besar tanpa menyebabkan kelebihan beban memori maupun saturasi jaringan.
+
 % ------------------------------------------------------------------
 % \subsubsection{Ringkasan Efisiensi Transformasi Data}
 % \label{subsubsec:transformation-summary}
@@ -389,7 +391,7 @@ Evaluasi terhadap format serialisasi keluaran (Tabel~\ref{tab:json-output}) menu
 % ============================================================
 
 Hasil evaluasi menunjukkan bahwa algoritma ByteTrack mampu mempertahankan identitas objek (\textit{Track ID}) secara konsisten sejak kendaraan memasuki area pantau hingga keluar dari jangkauan kamera. Pada pengujian 3.001 \textit{frame} video operasional di gerbang kampus, sistem tetap mampu melakukan pelacakan pada kondisi lalu lintas padat. Ringkasan hasil kuantitatif pelacakan disajikan pada Tabel~\ref{tab:bytetrack-basic-stats}.
-\vspace{1\baselineskip}
+
 \begin{table}[htbp]
 \centering
 \caption{Statistik beban pelacakan multiobjek oleh algoritma ByteTrack pada video uji (3.001 \textit{frame}).}
@@ -406,7 +408,7 @@ Durasi Pelacakan Terpanjang & 419 \textit{frame} \\
 \end{tabular}
 \end{table}
 
-Hasil menunjukkan bahwa sistem pelacakan dapat mencatat 134 objek unik dan tetap stabil saat kepadatan mencapai 11 objek dalam satu \textit{frame} (Tabel~\ref{tab:bytetrack-basic-stats}). Temuan ini menunjukkan bahwa ByteTrack mampu menjaga identitas objek secara konsisten pada kondisi lalu lintas padat. Jika hanya menggunakan YOLOv8, objek yang sama dapat terbaca berulang pada banyak \textit{frame} dan berisiko tercatat sebagai banyak pelanggaran \cite{jocher2023ultralytics}. Dengan penerapan satu \textit{Track ID} untuk setiap objek, risiko penghitungan ganda dapat dikurangi sehingga satu pelanggar hanya menghasilkan satu catatan pada basis data \cite{alunjati2025intersection}.
+Hasil menunjukkan bahwa sistem pelacakan dapat mencatat 134 objek unik dan tetap stabil saat kepadatan mencapai 11 objek dalam satu \textit{frame} (Tabel~\ref{tab:bytetrack-basic-stats}). Temuan ini menunjukkan bahwa ByteTrack mampu menjaga identitas objek secara konsisten pada kondisi lalu lintas padat. Jika hanya menggunakan YOLOv8, objek yang sama dapat terbaca berulang pada banyak \textit{frame} dan berisiko tercatat sebagai banyak pelanggaran \cite{jocher2023ultralytics}. Dengan penerapan satu \textit{Track ID} untuk setiap objek, risiko penghitungan ganda dapat dikurangi sehingga satu pelanggar hanya menghasilkan satu catatan pada basis data.
 
 Berdasarkan hasil pengujian, kestabilan pelacakan juga tetap terjaga pada kondisi oklusi, yaitu saat objek tertutup oleh kendaraan lain. Hasil ini terlihat pada urutan gambar di Gambar~\ref{fig:occlusion-handling}, di mana identitas objek tetap dilanjutkan setelah objek terlihat kembali.
 
@@ -417,7 +419,7 @@ Berdasarkan hasil pengujian, kestabilan pelacakan juga tetap terjaga pada kondis
 \label{fig:occlusion-handling}
 \end{figure}
 
-Analisis lanjutan menunjukkan bahwa kemampuan ini didukung oleh dua komponen utama. Pertama, mekanisme asosiasi dua tahap tetap memanfaatkan deteksi dengan nilai keyakinan rendah untuk menyambung lintasan objek yang sempat hilang \cite{zhang2022bytetrack}. Kedua, penyangga pelacakan selama 60 \textit{frame} memberi waktu agar identitas objek tidak langsung terputus saat terjadi halangan \cite{dendorfer2021motchallenge}. Secara praktis, kombinasi keduanya membuat pencatatan pelanggaran lebih andal pada kondisi lalu lintas nyata. Dengan demikian, pengendara tanpa helm tetap dapat terdeteksi meskipun sempat tertutup kendaraan lain.
+Analisis lanjutan menunjukkan bahwa kemampuan ini didukung oleh dua komponen utama. Pertama, mekanisme asosiasi dua tahap tetap memanfaatkan deteksi dengan nilai keyakinan rendah untuk menyambung lintasan objek yang sempat hilang. Kedua, penyangga pelacakan selama 60 \textit{frame} memberi waktu agar identitas objek tidak langsung terputus saat terjadi halangan. Secara praktis, kombinasi keduanya membuat pencatatan pelanggaran lebih andal pada kondisi lalu lintas nyata. Dengan demikian, pengendara tanpa helm tetap dapat terdeteksi meskipun sempat tertutup kendaraan lain.
 
 % ============================================================
 \subsection{Evaluasi Logika Spasial (IoA) dan Temporal (\textit{N-Frame})}
@@ -427,16 +429,17 @@ Analisis lanjutan menunjukkan bahwa kemampuan ini didukung oleh dua komponen uta
 Hasil analisis menunjukkan bahwa mekanisme penyaringan bertingkat mampu mereduksi deteksi mentah secara signifikan sebelum data dicatat sebagai pelanggaran. Pada pengolahan 3.001 \textit{frame}, jumlah deteksi awal sebanyak 11.172 direduksi menjadi data pelanggaran yang lebih valid melalui tahap seleksi objek, asosiasi identitas, filter spasial, filter temporal, dan deduplikasi. Ringkasan hasil reduksi pada setiap tahap ditunjukkan pada Tabel~\ref{tab:filtering-funnel}.
 
 % --- ANALITIK ---
-Berdasarkan hasil pengolahan data pada Tabel~\ref{tab:filtering-funnel}, sistem menyisakan 57 kejadian pelanggaran dari 11.172 deteksi awal (retensi 0,51\%). Pada tahap filter IoA, sebanyak 440 deteksi \texttt{NO\_HELMET} tersaring karena tidak memenuhi hubungan spasial dengan sepeda motor. Temuan ini menunjukkan bahwa IoA efektif membedakan objek yang benar-benar berkendara dari objek yang hanya muncul di sekitar area jalan. Pada tahap berikutnya, filter N-\textit{frame} menolak 116 deteksi yang tidak konsisten antarbingkai, sehingga gangguan sesaat seperti bayangan atau pantulan cahaya tidak langsung tercatat sebagai pelanggaran \cite{shorten2019survey}. Secara keseluruhan, kombinasi filter spasial, temporal, dan deduplikasi meningkatkan kualitas data pelanggaran serta menurunkan risiko \textit{false positive}, sejalan dengan temuan sebelumnya pada sistem analitik transportasi berbasis video \cite{alunjati2025intersection}.
-\vspace{1\baselineskip}
+Berdasarkan hasil pengolahan data pada Tabel~\ref{tab:filtering-funnel}, sistem menyisakan 57 kejadian pelanggaran dari 11.172 deteksi awal (retensi 0,51\%). Pada tahap filter IoA, sebanyak 440 deteksi \texttt{NO\_HELMET} tersaring karena tidak memenuhi hubungan spasial dengan sepeda motor. Temuan ini menunjukkan bahwa IoA efektif membedakan objek yang benar-benar berkendara dari objek yang hanya muncul di sekitar area jalan. Pada tahap berikutnya, filter N-\textit{frame} menolak 116 deteksi yang tidak konsisten antarbingkai, sehingga gangguan sesaat seperti bayangan atau pantulan cahaya tidak langsung tercatat sebagai pelanggaran. Secara keseluruhan, kombinasi filter spasial, temporal, dan deduplikasi meningkatkan kualitas data pelanggaran serta menurunkan risiko \textit{false positive}, sejalan dengan temuan sebelumnya pada sistem analitik transportasi berbasis video.
+
 % --- EVIDENCE 1 ---
 \begin{table}[htbp]
 \centering
 \caption{\textit{Filtering funnel}: Reduksi jumlah deteksi pada setiap tahap pipeline validasi pelanggaran (3.001 \textit{frame}).}
 \label{tab:filtering-funnel}
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{c>{\RaggedRight\arraybackslash}Xrrr}
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\begin{tabular}{p{1.2cm}p{2.0cm}p{2.0cm}p{2.0cm}p{2.0cm}}
 \toprule
 \textbf{Tahap} & \textbf{Deskripsi Proses} & \textbf{Jumlah Data} & \textbf{Tersaring} & \textbf{\% Retensi} \\
 \midrule
@@ -447,7 +450,7 @@ Berdasarkan hasil pengolahan data pada Tabel~\ref{tab:filtering-funnel}, sistem 
 4 & Konfirmasi temporal N-\textit{frame} (\textit{streak} $\geq$3) & 3.512 & 116 & 31,4\% \\
 5 & Deduplikasi per-\textit{track} (\textit{Event} Unik) & \textbf{57} & 3.455 & \textbf{0,51\%} \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table}
 % ============================================================
 \subsection{Karakterisasi Kecepatan (\textit{Throughput}) dan Latensi Infrastruktur Sistem}
@@ -504,11 +507,8 @@ Hasil analisis menunjukkan bahwa kinerja sistem pemrosesan video waktu nyata dap
 % --- ANALITIK ---
 Berdasarkan Gambar~\ref{fig:fps-timeseries-evidence}, sistem mencapai rata-rata \textit{throughput} sebesar 18,9 FPS dengan pola stabil sepanjang proses. Nilai FPS pada awal dan akhir pengujian tidak menunjukkan penurunan berarti, sehingga tidak terlihat indikasi degradasi kinerja akibat peningkatan penggunaan memori. Temuan ini menunjukkan bahwa rancangan \textit{pipeline} cukup konsisten untuk pemrosesan berkelanjutan. Walaupun sistem dijalankan tanpa GPU, capaian sekitar 18 FPS sudah memadai untuk kebutuhan operasional CCTV kampus yang umumnya berada pada kisaran 10--15 FPS.
 
-\vspace{1\baselineskip}
-\vspace{1\baselineskip}
+Berdasarkan Tabel~\ref{tab:latency-decomposition}, komponen yang paling banyak menggunakan waktu proses adalah inferensi YOLOv8 (96,8\%), sehingga menjadi titik hambatan utama. Sebaliknya, proses pelacakan ByteTrack dan modul validasi pelanggaran berjalan sangat cepat, masing-masing di bawah 2 milidetik. Temuan ini menunjukkan bahwa penambahan logika pelacakan dan validasi tidak membebani sistem secara berarti \cite{zhang2022bytetrack}. Secara keseluruhan, \textit{latency} total berada di kisaran 53 milidetik. Nilai ini masih di bawah acuan 100 milidetik untuk sistem \textit{edge computing} Dengan demikian, arsitektur yang diusulkan layak untuk pemantauan lalu lintas kampus berbasis aliran data hampir waktu nyata.
 
-Berdasarkan Tabel~\ref{tab:latency-decomposition}, komponen yang paling banyak menggunakan waktu proses adalah inferensi YOLOv8 (96,8\%), sehingga menjadi titik hambatan utama \cite{jocher2023ultralytics}. Sebaliknya, proses pelacakan ByteTrack dan modul validasi pelanggaran berjalan sangat cepat, masing-masing di bawah 2 milidetik. Temuan ini menunjukkan bahwa penambahan logika pelacakan dan validasi tidak membebani sistem secara berarti \cite{zhang2022bytetrack}. Secara keseluruhan, \textit{latency} total berada di kisaran 53 milidetik. Nilai ini masih di bawah acuan 100 milidetik untuk sistem \textit{edge computing} \cite{shi2016edge}. Dengan demikian, arsitektur yang diusulkan layak untuk pemantauan lalu lintas kampus berbasis aliran data hampir waktu nyata.
-\vspace{1\baselineskip}
 \begin{table}[htbp]
 \centering
 \caption{Rincian latensi pada setiap komponen perangkat lunak (dalam milidetik).}
@@ -534,8 +534,8 @@ Logika \textit{Filtering} Pelanggaran & 0,05 & 0,07 & 0,05 & 0,1\% \\
 
 Hasil pengujian menunjukkan bahwa Kafka mampu menyerap dan mengirim 500 paket peristiwa pelanggaran secara simultan ke topik \texttt{video.violations} yang dibagi ke dalam 3 partisi logis. Pengujian dilakukan dengan format data \textit{JSON payload}, kompresi Snappy, dan pengaturan \texttt{acks=all} untuk menjaga keandalan pengiriman. Pada implementasi resmi, kunci partisi producer dibentuk sebagai \texttt{camera\_id:track\_id} agar domain urutan pesan tetap konsisten per kamera. Ringkasan kinerja pengiriman pesan ditampilkan pada Tabel~\ref{tab:kafka-throughput}.
 
-Berdasarkan Tabel~\ref{tab:kafka-throughput}, tingkat keberhasilan pengiriman mencapai 100\% tanpa pesan gagal. Hasil ini menunjukkan bahwa pengaturan \texttt{acks=all} efektif menjaga keutuhan data ketika terjadi gangguan jaringan sesaat. Dari sisi kecepatan, \textit{producer throughput} mencapai sekitar 11.485 pesan per detik dengan median latensi 2,65 milidetik. Nilai tersebut berada di atas kebutuhan operasional harian sistem, yang umumnya menghasilkan pelanggaran jauh lebih sedikit per detik. Temuan ini menunjukkan bahwa Kafka memiliki ruang kapasitas yang cukup untuk menangani lonjakan data. Sejalan dengan temuan pada sistem video terdistribusi \cite{ayae2017video}, pemisahan komponen melalui antrean Kafka membantu mencegah titik hambatan pada sistem. Dengan demikian, ketika trafik masuk meningkat, data tetap dapat diserap dan disimpan lebih dulu sebelum diproses oleh lapisan analitik.
-\vspace{1\baselineskip}
+Berdasarkan Tabel~\ref{tab:kafka-throughput}, tingkat keberhasilan pengiriman mencapai 100\% tanpa pesan gagal. Hasil ini menunjukkan bahwa pengaturan \texttt{acks=all} efektif menjaga keutuhan data ketika terjadi gangguan jaringan sesaat. Dari sisi kecepatan, \textit{producer throughput} mencapai sekitar 11.485 pesan per detik dengan median latensi 2,65 milidetik. Nilai tersebut berada di atas kebutuhan operasional harian sistem, yang umumnya menghasilkan pelanggaran jauh lebih sedikit per detik. Temuan ini menunjukkan bahwa Kafka memiliki ruang kapasitas yang cukup untuk menangani lonjakan data. Sejalan dengan temuan pada sistem video terdistribusi, pemisahan komponen melalui antrean Kafka membantu mencegah titik hambatan pada sistem. Dengan demikian, ketika trafik masuk meningkat, data tetap dapat diserap dan disimpan lebih dulu sebelum diproses oleh lapisan analitik.
+
 \begin{table}[htbp]
 \centering
 \caption{Metrik reliabilitas dan kecepatan transmisi (\textit{throughput}) pada klaster Apache Kafka.}
@@ -558,11 +558,11 @@ Median waktu tunda transmisi (\textit{Latency}) & \textbf{2,65 milidetik} \\
 \label{subsubsec:evaluasi-spark}
 % ------------------------------------------------------------
 
-Hasil implementasi menunjukkan bahwa Apache Spark Structured Streaming berperan sebagai lapisan akhir pipeline untuk mengonsumsi data dari Kafka, melakukan deduplikasi berbasis \texttt{event\_id} dengan watermark 30 detik, memperkaya dimensi waktu, dan memuat hasilnya ke PostgreSQL secara idempotent melalui mekanisme \textit{stage upsert}. Evaluasi pada bagian ini difokuskan pada dinamika \textit{micro-batch} dengan interval picu (\textit{trigger interval}) 10 detik sesuai konfigurasi implementasi resmi. Bukti kuantitatif mengenai perilaku waktu pemrosesan pada beberapa batch aktif disajikan pada Tabel~\ref{tab:spark-microbatch} dan menjadi acuan analisis kinerja Spark pada skenario beban berbeda \cite{zaharia2018structured}.
+Hasil implementasi menunjukkan bahwa Apache Spark Structured Streaming berperan sebagai lapisan akhir pipeline untuk mengonsumsi data dari Kafka, melakukan deduplikasi berbasis \texttt{event\_id} dengan watermark 30 detik, memperkaya dimensi waktu, dan memuat hasilnya ke PostgreSQL secara idempotent melalui mekanisme \textit{stage upsert}. Evaluasi pada bagian ini difokuskan pada dinamika \textit{micro-batch} dengan interval picu (\textit{trigger interval}) 10 detik sesuai konfigurasi implementasi resmi. Bukti kuantitatif mengenai perilaku waktu pemrosesan pada beberapa batch aktif disajikan pada Tabel~\ref{tab:spark-microbatch} dan menjadi acuan analisis kinerja Spark pada skenario beban berbeda.
 
 Hasil pada Tabel~\ref{tab:spark-microbatch} menunjukkan bahwa pemrosesan \textit{micro-batch} Spark berjalan stabil pada konfigurasi \textit{trigger interval} 10 detik. Ketika tidak ada data masuk (Batch 0 dan Batch 2--7), sistem berada pada kondisi \textit{idle} dengan waktu pemrosesan 0 ms. Pada saat terjadi lonjakan beban, Batch 1 memproses 50 baris dalam 3.779 ms, sedangkan Batch 8 dan Batch 10 memproses 20 dan 30 baris masing-masing dalam sekitar 1,7 detik. Seluruh durasi pemrosesan tersebut tetap berada di bawah batas 10 detik per siklus, sehingga tidak terlihat indikasi akumulasi antrean antar-batch.
 
-\vspace{1\baselineskip}
+
 
 \begin{table}[htbp]
 \centering
@@ -583,7 +583,7 @@ Batch 2--7 & \textit{Empty / Idle} & 0 baris & 0 ms & 0 baris/detik \\
 \end{tabularx}
 \end{table}
 
-Temuan ini sejalan dengan prinsip kerja Spark Structured Streaming, yaitu komputasi yang selesai di dalam jendela \textit{trigger} menjaga kontinuitas aliran data dan menurunkan risiko \textit{backpressure} \cite{zaharia2018structured}. Pola ini menunjukkan bahwa pemisahan proses ingest, transformasi, dan pemuatan data pada pipeline streaming mampu mempertahankan ketahanan sistem saat beban berubah antar-batch. Oleh karena itu, performa Spark pada skenario uji ini mengindikasikan bahwa sinkronisasi data dari CCTV hingga \textit{data mart} dapat dipertahankan pada latensi operasional di bawah 10 detik, sehingga mendukung kebutuhan analitik lalu lintas kampus berbasis \textit{near real-time} \cite{zaharia2018structured}.
+Hasil pengamatan ini sejalan dengan prinsip kerja Spark Structured Streaming, yaitu komputasi yang selesai di dalam jendela \textit{trigger} menjaga kontinuitas aliran data. Pola ini memperlihatkan bahwa pemisahan proses ingest, transformasi, dan pemuatan data pada pipeline streaming mampu mempertahankan ketahanan sistem saat beban berubah antar-batch. Dengan demikian, kinerja Spark pada skenario uji ini menunjukkan bahwa sinkronisasi data dari CCTV hingga \textit{data mart} dapat dipertahankan pada latensi operasional di bawah 10 detik, sehingga mendukung kebutuhan analitik lalu lintas kampus berbasis \textit{near real-time}.
 % ============================================================
 % ------------------------------------------------------------
 \section{Implementasi \textit{Data Mart} Analitik Pelanggaran Helm}
@@ -595,7 +595,7 @@ Tahap hilir dari arsitektur sistem pengawasan ini adalah konsolidasi aliran peri
 \label{subsec:implementasi-star-schema}
 % ------------------------------------------------------------
 
-Hasil implementasi menunjukkan bahwa penyimpanan akhir untuk data ekstraksi CCTV telah dibangun pada PostgreSQL menggunakan pendekatan skema bintang (\textit{star schema}). Pada arsitektur ini, aliran data pelanggaran dimuat ke dalam tabel fakta pusat (\texttt{fact\_violations}) yang terhubung langsung dengan tiga tabel dimensi, yaitu \texttt{dim\_camera}, \texttt{dim\_violation\_type}, dan \texttt{dim\_time}. Relasi kunci tamu (\textit{foreign key}) antar tabel ini, seperti yang ditunjukkan pada Gambar~\ref{fig:stardesign}, dirancang untuk memisahkan metrik deteksi utama (seperti probabilitas dan latensi pemrosesan) dari atribut deskriptifnya. Pemisahan ini merupakan standar pemodelan dimensional yang bertujuan untuk menstrukturkan data secara rapi sebelum tahap analisis \cite{kimball2013dwtoolkit}.
+Hasil implementasi menunjukkan bahwa penyimpanan akhir untuk data ekstraksi CCTV telah dibangun pada PostgreSQL menggunakan pendekatan skema bintang (\textit{star schema}). Pada arsitektur ini, aliran data pelanggaran dimuat ke dalam tabel fakta pusat (\texttt{fact\_violations}) yang terhubung langsung dengan tiga tabel dimensi, yaitu \texttt{dim\_camera}, \texttt{dim\_violation\_type}, dan \texttt{dim\_time}. Relasi kunci tamu (\textit{foreign key}) antar tabel ini, seperti yang ditunjukkan pada Gambar~\ref{fig:stardesign}, dirancang untuk memisahkan metrik deteksi utama (seperti probabilitas dan latensi pemrosesan) dari atribut deskriptifnya. Pemisahan ini merupakan standar pemodelan dimensional yang bertujuan untuk menstrukturkan data secara rapi sebelum tahap analisis.
 
 % % --- EVIDENCE 1: Gambar ERD ---
 % \begin{figure}[H]
@@ -606,35 +606,35 @@ Hasil implementasi menunjukkan bahwa penyimpanan akhir untuk data ekstraksi CCTV
 % \end{figure}
 
 Pemuatan data (\textit{data loading}) ke dalam \textit{data mart} telah dievaluasi menggunakan data hasil ekstraksi \textit{pipeline} pemrosesan video CCTV dari Gerbang Utama ITERA (\texttt{gate\_utama\_01}). Data ini dikumpulkan selama 11 jam operasional aktif pada hari kerja, terhitung sejak pukul 07.00 hingga 17.59 WIB. Melalui proses ekstraksi dan transformasi, sistem berhasil memuat $113$ insiden pelanggaran berkendara tanpa helm secara persisten ke dalam tabel fakta. Setiap baris rekaman pada tabel fakta tersebut secara otomatis terpetakan dengan dimensi waktu yang mencatat detail jam dan periode kejadian (pagi, siang, sore), serta terhubung dengan detail kamera dan jenis pelanggaran.
-\vspace{1\baselineskip}
+
+
+
+Observasi terhadap kelengkapan data pada Tabel~\ref{tab:datamart-sample} menegaskan bahwa mekanisme penggabungan (\textit{join}) relasional berjalan sesuai rancangan arsitektur. Seluruh atribut kontekstual terekam tanpa anomali struktural, termasuk 12 rekaman spesifik yang berhasil memuat tautan bukti tangkapan layar (\textit{evidence image}) dari kejadian pelanggaran. Secara fungsional, temuan ini bermakna bahwa \textit{pipeline} pendataan telah berhasil mentransformasi aliran data mentah (\textit{raw data}) berbasis video menjadi format basis data multidimensi yang andal. Validitas pemuatan data ini memastikan bahwa \textit{star schema} yang dibangun telah siap digunakan sebagai fondasi dasar untuk mendukung proses agregasi dan kueri analitik lalu lintas pada tahap selanjutnya.
 % --- EVIDENCE 2: Tabel Sampel Data ---
 \begin{table}[htbp]
 \centering
 \caption{Contoh data hasil \textit{join} tabel fakta dan dimensi pada PostgreSQL berdasarkan rekaman operasional 11 jam.}
 \label{tab:datamart-sample}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{2.8cm} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}p{3cm} c c c}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{2.4cm} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{1.7cm} >{\centering\arraybackslash}p{1.4cm}}
 \toprule
-\textbf{Waktu Kejadian} & \textbf{Lokasi Sensor (Kamera)} & \textbf{Tipe Pelanggaran} & \textbf{ID Objek} & \textbf{Probabilitas} & \textbf{Latensi} \\
+\textbf{Waktu Kejadian} & \textbf{Lokasi Sensor (Kamera)} & \textbf{Tipe Pelanggaran} & \textbf{Probabilitas} & \textbf{Latensi (ms)} \\
 \midrule
-2026-02-05 08:15:22 & Kamera Gerbang Utama 1 & Tanpa Helm & 112 & 85,2\% & 45,2 ms \\
-2026-02-05 10:05:11 & Kamera Gerbang Utama 1 & Tanpa Helm & 145 & 78,5\% & 32,1 ms \\
-2026-02-05 14:50:33 & Kamera Gerbang Utama 1 & Tanpa Helm & 412 & 65,4\% & 92,5 ms \\
-2026-02-05 15:02:18 & Kamera Gerbang Utama 1 & Tanpa Helm & 501 & 72,1\% & 88,0 ms \\
-2026-02-05 17:10:45 & Kamera Gerbang Utama 1 & Tanpa Helm & 650 & 82,3\% & 41,0 ms \\
+2026-02-05 08:15:22 & Kamera Gerbang Utama 1 & Tanpa Helm & 85,2\% & 45,2 ms \\
+2026-02-05 14:50:33 & Kamera Gerbang Utama 1 & Tanpa Helm & 65,4\% & 92,5 ms \\
+2026-02-05 17:10:45 & Kamera Gerbang Utama 1 & Tanpa Helm & 82,3\% & 41,0 ms \\
 \bottomrule
 \end{tabularx}
+\renewcommand{\arraystretch}{1.0}
 \end{table}
-
-Observasi terhadap kelengkapan data pada Tabel~\ref{tab:datamart-sample} menegaskan bahwa mekanisme penggabungan (\textit{join}) relasional berjalan sesuai rancangan arsitektur. Seluruh atribut kontekstual terekam tanpa anomali struktural, termasuk 12 rekaman spesifik yang berhasil memuat tautan bukti tangkapan layar (\textit{evidence image}) dari kejadian pelanggaran. Secara fungsional, temuan ini bermakna bahwa \textit{pipeline} pendataan telah berhasil mentransformasi aliran data mentah (\textit{raw data}) berbasis video menjadi format basis data multidimensi yang andal. Validitas pemuatan data ini memastikan bahwa \textit{star schema} yang dibangun telah siap digunakan sebagai fondasi dasar untuk mendukung proses agregasi dan kueri analitik lalu lintas pada tahap selanjutnya.
-
 \subsection{Visualisasi Dasbor Analitik (\textit{Real-Time Dashboard})}
 \label{subsec:visualisasi-dashboard}
 
-Hasil implementasi menunjukkan bahwa lapisan presentasi (\textit{presentation layer}) berhasil diwujudkan dalam bentuk dasbor interaktif berbasis Grafana. Berdasarkan hasil pengolahan data \textit{real-time} dari basis data PostgreSQL, dasbor mengintegrasikan data operasional menjadi tampilan visual yang dapat digunakan oleh Unit Pelaksana Teknis (UPT) K3L ITERA dalam pemantauan harian. Susunan antarmuka dibuat bertingkat, mulai dari indikator ringkas hingga panel detail, sehingga pengguna dapat bergerak dari gambaran umum ke informasi yang lebih spesifik secara sistematis.
+Hasil implementasi menunjukkan bahwa lapisan presentasi (\textit{presentation layer}) berhasil diwujudkan dalam bentuk dasbor interaktif berbasis Grafana. 
 
-\vspace{1\baselineskip}
+
 % --- EVIDENCE 1: Screenshot Grafana Overview ---
 \begin{figure}[H]
 \centering
@@ -644,13 +644,18 @@ Hasil implementasi menunjukkan bahwa lapisan presentasi (\textit{presentation la
 \end{figure}
 
 Berdasarkan hasil konfigurasi antarmuka, kebutuhan pengawasan diakomodasi melalui empat kategori panel analitik utama. Pembagian ini menegaskan bahwa dasbor tidak hanya menampilkan data, tetapi juga memisahkan fungsi pemantauan cepat, pelacakan tren waktu, evaluasi performa sistem AI, dan pemetaan distribusi spasio-temporal dalam satu alur kerja yang jelas. Rincian fungsi tiap kategori panel disajikan pada Tabel~\ref{tab:dashboard-panels}.
-\vspace{1\baselineskip}
+
+
+Hasil pengujian antarmuka menunjukkan bahwa pembaruan data dari skema bintang tersinkronisasi secara konsisten dengan proses \textit{rendering} visual pada setiap panel. Temuan ini menandakan bahwa arsitektur \textit{Business Intelligence} telah memenuhi kebutuhan operasional sebagai media pemantauan data riil di lingkungan kampus. Dengan demikian, dasbor pada tahap ini berperan sebagai lapisan observasi, sedangkan pembacaan pola temporal dan spasial secara analitis disajikan pada Subbagian~\ref{subsec:analisis-data-lapangan}.
+
 % --- EVIDENCE 2: Tabel Konfigurasi Panel ---
 \begin{table}[htbp]
 \centering
 \caption{Daftar segmentasi panel pada dasbor analitik berdasarkan rancangan fungsional sistem.}
 \label{tab:dashboard-panels}
-\small
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
 \begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{4cm} >{\RaggedRight\arraybackslash}X}
 \toprule
 \textbf{Kategori Panel} & \textbf{Deskripsi Fungsi Visual dan Analitis} \\
@@ -661,9 +666,8 @@ Berdasarkan hasil konfigurasi antarmuka, kebutuhan pengawasan diakomodasi melalu
 \textit{Analisis Spasial dan Distribusi Temporal} & Memvisualisasikan lokasi anomali melalui matriks peta panas (\textit{heatmap}) temporal, sebaran \textit{hotspot} pada peta risiko geospasial, serta ringkasan agregat seperti Peringkat Top 5 Jam Tersibuk. \\
 \bottomrule
 \end{tabularx}
+\renewcommand{\arraystretch}{1.0}
 \end{table}
-
-Hasil pengujian antarmuka menunjukkan bahwa pembaruan data dari skema bintang tersinkronisasi secara konsisten dengan proses \textit{rendering} visual pada setiap panel. Temuan ini menandakan bahwa arsitektur \textit{Business Intelligence} telah memenuhi kebutuhan operasional sebagai media pemantauan data riil di lingkungan kampus. Dengan demikian, dasbor pada tahap ini berperan sebagai lapisan observasi, sedangkan pembacaan pola temporal dan spasial secara analitis disajikan pada Subbagian~\ref{subsec:analisis-data-lapangan}.
 
 % ============================================================
 \subsection{Analisis Wawasan Lapangan Berdasarkan Visualisasi Dasbor}
@@ -692,13 +696,13 @@ Berdasarkan Gambar~\ref{fig:grafana-dinamika-15m}, kurva pelanggaran bersifat fl
 \subsubsection{Pola Akumulasi Harian dan Identifikasi Jam Tersibuk}
 \label{subsubsec:analisis-akumulasi-jam}
 
-Hasil analisis agregat harian menunjukkan kemampuan sistem dalam memetakan beban pelanggaran dari waktu ke waktu. Melalui integrasi panel grafik ``Akumulasi Pelanggaran Sepanjang Hari'' dan matriks ``Top 5 Jam Tersibuk'' (Gambar~\ref{fig:grafana-akumulasi}), dasbor menyajikan perbandingan antara tren kumulatif harian dan persentase volume pada setiap jam operasional.
+Hasil analisis agregat harian menunjukkan kemampuan sistem dalam memetakan beban pelanggaran dari waktu ke waktu. Melalui integrasi panel grafik Akumulasi Pelanggaran Sepanjang Hari dan matriks Top 5 Jam Tersibuk (Gambar~\ref{fig:grafana-akumulasi}), dasbor menyajikan perbandingan antara tren kumulatif harian dan persentase volume pada setiap jam operasional dalam susunan visual atas--bawah.
 
 % --- EVIDENCE: Potongan gambar bar chart dan top 5 dari grafana_akumulasi_harian.png ---
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{gambar/grafana_akumulasi_harian.png}
-\caption{Diagram batang ganda menunjukkan pertumbuhan kumulatif vs insiden per jam (kiri) bersanding dengan matriks peringkat Top 5 jam tersibuk (kanan). Visualisasi menunjukkan dominansi kejadian yang terkonsentrasi pada dua periode utama.}
+\caption{Diagram batang ganda pada bagian atas menunjukkan pertumbuhan kumulatif vs insiden per jam, sedangkan matriks peringkat Top 5 jam tersibuk ditampilkan pada bagian bawah. Visualisasi menunjukkan dominansi kejadian yang terkonsentrasi pada dua periode utama.}
 \label{fig:grafana-akumulasi}
 \end{figure}
 
@@ -728,16 +732,18 @@ Berdasarkan matriks peta panas pada Gambar~\ref{fig:grafana-heatmap-real}, pola 
 \subsubsection{Evaluasi Stabilitas Inferensi AI dan Infrastruktur Komputasi}
 \label{subsubsec:analisis-stabilitas-ai}
 
-Hasil evaluasi fungsional tahap akhir berfokus pada ketahanan (\textit{robustness}) sistem saat menghadapi lonjakan aliran data \textit{real-time}. Pengujian divisualisasikan melalui panel komparasi ganda yang menyandingkan volume objek pelanggaran (batang ungu) dengan indikator kesehatan model kecerdasan buatan (\textit{confidence}) dan kecepatan infrastruktur komputasi (\textit{latency}) secara simultan (Gambar~\ref{fig:grafana-evaluasi-sistem}).
+Hasil evaluasi fungsional tahap akhir berfokus pada ketahanan (\textit{robustness}) sistem saat menghadapi lonjakan aliran data \textit{real-time}. Pengujian divisualisasikan melalui dua panel komparasi yang disusun secara vertikal (atas--bawah), yang menampilkan volume objek pelanggaran (batang ungu) bersama indikator kesehatan model kecerdasan buatan (\textit{confidence}) dan kecepatan infrastruktur komputasi (\textit{latency}) (Gambar~\ref{fig:grafana-evaluasi-sistem}).
+
+
+Berdasarkan grafik performa AI pada bagian atas Gambar~\ref{fig:grafana-evaluasi-sistem}, stabilitas inferensi terlihat dari konsistensi tingkat keyakinan model. Meskipun volume pelanggaran meningkat tajam pada pukul 14.00 dan 15.00 WIB akibat mobilitas pasca-hujan dan pergerakan massal saat pergantian kelas, rata-rata tingkat keyakinan (\textit{Avg Confidence}) tetap berada di kisaran 79,9\% sepanjang hari operasional. Batas bawah keyakinan model (\textit{Min Confidence}) juga bertahan pada nilai terendah 51,2\% tanpa penurunan ekstrem (\textit{drop-off}). Pola ini menunjukkan bahwa algoritma YOLOv8 tidak mengalami degradasi akurasi (\textit{model drift}) ketika kepadatan (\textit{crowd density}) dan oklusi antar-pengendara meningkat akibat faktor cuaca.
+
 
 % --- EVIDENCE: Potongan gambar confidence dan latency dari grafana_evaluasi_sistem.png ---
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=1\textwidth]{gambar/grafana_evaluasi_sistem.png}
-\caption{Komparasi performa arsitektur terhadap volume data. Grafik kiri menunjukkan stabilitas \textit{Confidence} AI, sedangkan grafik kanan menunjukkan kestabilan \textit{Latency} server selama lonjakan beban lalu lintas terekam.}
+\caption{Komparasi performa arsitektur terhadap volume data dalam susunan atas--bawah. Grafik pada bagian atas menunjukkan stabilitas \textit{Confidence} AI, sedangkan grafik pada bagian bawah menunjukkan kestabilan \textit{Latency} server selama lonjakan beban lalu lintas terekam.}
 \label{fig:grafana-evaluasi-sistem}
 \end{figure}
 
-Berdasarkan grafik performa AI pada Gambar~\ref{fig:grafana-evaluasi-sistem} (kiri), stabilitas inferensi terlihat dari konsistensi tingkat keyakinan model. Meskipun volume pelanggaran meningkat tajam pada pukul 14.00 dan 15.00 WIB akibat mobilitas pasca-hujan dan pergerakan massal saat pergantian kelas, rata-rata tingkat keyakinan (\textit{Avg Confidence}) tetap berada di kisaran 79,9\% sepanjang hari operasional. Batas bawah keyakinan model (\textit{Min Confidence}) juga bertahan pada nilai terendah 51,2\% tanpa penurunan ekstrem (\textit{drop-off}). Pola ini menunjukkan bahwa algoritma YOLOv8 tidak mengalami degradasi akurasi (\textit{model drift}) ketika kepadatan (\textit{crowd density}) dan oklusi antar-pengendara meningkat akibat faktor cuaca.
-
-Grafik kanan menunjukkan bahwa kinerja infrastruktur komputasi tetap stabil. Rata-rata latensi pemrosesan (\textit{Avg Latency}) tercatat 49 milidetik, termasuk saat beban meningkat pada jam bubaran kelas sore. Latensi maksimum (\textit{Max Latency}) meningkat hingga 124 milidetik pada beban puncak (23 kejadian pada pukul 15.00 WIB), namun masih berada di bawah batas operasional yang berpotensi memicu kegagalan sistem (\textit{system failure}). Kondisi ini menunjukkan tidak terjadi \textit{bottleneck} yang berarti selama lonjakan data. Temuan tersebut menegaskan bahwa \textit{big data pipeline} berbasis Apache Kafka dan Spark mampu menangani \textit{spike} data secara asinkron. Dengan demikian, ekosistem \textit{Data Mart} mendukung pemantauan kampus berkelanjutan tanpa indikasi \textit{memory backpressure}.
+Grafik pada bagian bawah menunjukkan bahwa kinerja infrastruktur komputasi tetap stabil. Rata-rata latensi pemrosesan (\textit{Avg Latency}) tercatat 49 milidetik, termasuk saat beban meningkat pada jam bubaran kelas sore. Latensi maksimum (\textit{Max Latency}) meningkat hingga 124 milidetik pada beban puncak (23 kejadian pada pukul 15.00 WIB), namun masih berada di bawah batas operasional yang berpotensi memicu kegagalan sistem (\textit{system failure}). Kondisi ini menunjukkan tidak terjadi \textit{bottleneck} yang berarti selama lonjakan data. Temuan tersebut menegaskan bahwa \textit{big data pipeline} berbasis Apache Kafka dan Spark mampu menangani \textit{spike} data secara asinkron. Dengan demikian, ekosistem \textit{Data Mart} mendukung pemantauan kampus berkelanjutan.
