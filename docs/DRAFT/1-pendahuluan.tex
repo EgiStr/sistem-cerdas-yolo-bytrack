@@ -19,14 +19,14 @@ memperkuat citra Itera dan meningkatkan daya tariknya bagi calon mahasiswa.
 
 % === Paragraf 2: Masalah Pertumbuhan dan Tantangan Mobilitas ===
 Daya tarik tersebut berdampak pada peningkatan jumlah mahasiswa baru setiap
-tahun. Data akademik mencatat penerimaan mahasiswa mencapai 4.434 orang pada
-tahun 2023, 4.477 orang pada tahun 2024, dan 4.929 orang pada tahun 2025,
-sehingga populasi mahasiswa aktif telah melampaui 20.000 jiwa
-\cite{itera2025dashboard}. Pertumbuhan ini berkorelasi dengan meningkatnya
+tahun. Data akademik dan statistik mahasiswa menunjukkan tren kenaikan
+penerimaan mahasiswa dari tahun ke tahun \cite{itera2025dashboard}.
+Pertumbuhan ini berkorelasi dengan meningkatnya
 penggunaan kendaraan pribadi, terutama sepeda motor
 \cite{purwanti2018analisisitenas}. Berbagai studi menunjukkan bahwa kenaikan
 populasi kampus cenderung meningkatkan volume transportasi dan konsumsi energi,
-khususnya ketika layanan transportasi publik belum memadai
+serta menekankan pentingnya keterlibatan mahasiswa dalam inisiatif transportasi
+dan energi berkelanjutan di lingkungan perguruan tinggi
 \cite{rachmadian2024kesadaran}. Itera telah memulai pengembangan transportasi
 umum melalui Smart BRT \cite{antaranews2025brt}, tetapi kapasitas dan
 jangkauannya masih terbatas. Kondisi tersebut meningkatkan potensi pelanggaran lalu lintas, salah satunya
@@ -34,13 +34,12 @@ ketidakpatuhan penggunaan helm. Isu ini juga menjadi perhatian nasional.
 Penelitian lintas-seksional di lingkungan universitas menunjukkan bahwa 40,8\%
 mahasiswa pengendara sepeda motor tidak menggunakan helm secara konsisten
 \cite{safitri2020gambaran}. Penelitian lain mengidentifikasi beberapa penyebab
-utama, seperti rasa tidak nyaman, gerah, sesak, serta anggapan bahwa
-perjalanan jarak pendek tidak memerlukan perlindungan helm
-\cite{nobrihas2023kepatuhan}. Untuk menekan risiko kecelakaan, Itera telah menetapkan kebijakan resmi
-melalui Peraturan Rektor Institut Teknologi Sumatera Nomor 1 Tahun 2017
-tentang Disiplin Mahasiswa. Peraturan ini menjadi landasan penegakan
-keselamatan berkendara, termasuk kewajiban penggunaan helm
-\cite{rektoritrea2017disiplin}. Namun, tantangan utama masih berada pada
+utama kepatuhan helm pada remaja, meliputi faktor keluarga, ekonomi,
+individu, dan sosial-budaya \cite{nobrihas2023kepatuhan}. Untuk menekan risiko kecelakaan, ITERA telah
+menjalankan program kolaborasi keselamatan berkendara bersama mitra
+eksternal. Di perguruan tinggi lain, pedoman berlalu lintas juga ditetapkan
+secara formal melalui peraturan rektor
+\cite{iteranews2024kolaborasi,its2025pedoman}. Namun, tantangan utama masih berada pada
 sistem penegakan aturan. Pengawasan saat ini masih mengandalkan satuan
 pengamanan (Satpam) secara manual, sehingga belum dapat mencakup seluruh area
 kampus secara berkelanjutan dan tetap rentan terhadap kesalahan manusia.
@@ -58,8 +57,7 @@ di lingkungan kampus Itera. Rancangan sistem mengintegrasikan YOLOv8 sebagai
 model deteksi objek real-time dan ByteTrack sebagai algoritma pelacakan
 multiobjek untuk menjaga konsistensi identitas pengendara antarframe.
 Kombinasi deteksi dan pelacakan ini dipilih karena efektif untuk analisis
-lalu lintas berbasis video pada skenario dinamis dengan banyak objek bergerak
-\cite{liu2025vehicle}. Berbeda dengan pendekatan yang berhenti pada tahap identifikasi visual,
+lalu lintas berbasis video pada skenario dinamis dengan banyak objek bergerak \cite{liu2025vehicle}. Berbeda dengan pendekatan yang berhenti pada tahap identifikasi visual,
 penelitian ini mentransformasikan keluaran inferensi menjadi aliran peristiwa
 (\textit{event stream}) yang memuat konteks spasial dan temporal, seperti waktu
 kejadian, titik kamera, identitas objek, dan status pelanggaran. Setiap

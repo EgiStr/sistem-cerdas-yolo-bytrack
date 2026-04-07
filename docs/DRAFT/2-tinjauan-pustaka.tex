@@ -88,7 +88,7 @@ Penelitian ini menghadapi tantangan pada aspek \textit{volume} dan \textit{veloc
 
 \subsection{Arsitektur Streaming: \textit{Kappa Architecture}}
 
-Arsitektur Kappa adalah pendekatan pemrosesan \textit{Big Data} yang berfokus pada aliran data \textit{real-time} \cite{kreps2014iheartlogs}. Pendekatan ini menyederhanakan Arsitektur Lambda dengan menghilangkan pemisahan antara \textit{batch layer} dan \textit{speed layer}. Menurut \cite{kreps2014iheartlogs}, data bersifat temporal dan dapat dipandang sebagai aliran peristiwa (\textit{event stream}). Karena itu, paradigma \textit{stream-first} memproses data historis dan data baru melalui jalur yang sama. Pada arsitektur ini, repositori log seperti Apache~Kafka berperan sebagai \textit{single source of truth} sekaligus memungkinkan proses \textit{replay} saat diperlukan. Selain lebih sederhana, arsitektur Kappa juga menawarkan latensi rendah dan konsistensi implementasi karena hanya menggunakan satu alur pemrosesan \cite{feick2018fundamentals}. Dampaknya, pengembangan, pengujian, dan pemeliharaan sistem analitik menjadi lebih efisien, serta risiko inkonsistensi antarlapisan dapat ditekan.
+Arsitektur Kappa adalah pendekatan pemrosesan \textit{Big Data} yang berfokus pada aliran data \textit{real-time} \cite{kreps2014iheartlogs}. Pendekatan ini menyederhanakan Arsitektur Lambda dengan menghilangkan pemisahan antara \textit{batch layer} dan \textit{speed layer}. Menurut \cite{kreps2014iheartlogs}, data bersifat temporal dan dapat dipandang sebagai aliran peristiwa (\textit{event stream}). Karena itu, paradigma \textit{stream-first} memproses data historis dan data baru melalui jalur yang sama. Pada arsitektur ini, repositori log seperti Apache~Kafka berperan sebagai \textit{single source of truth} sekaligus memungkinkan proses \textit{replay} saat diperlukan. Selain lebih sederhana, arsitektur Kappa juga menawarkan latensi rendah dan konsistensi implementasi karena hanya menggunakan satu alur pemrosesan \cite{kreps2014questioning}. Dampaknya, pengembangan, pengujian, dan pemeliharaan sistem analitik menjadi lebih efisien, serta risiko inkonsistensi antarlapisan dapat ditekan.
 
 Arsitektur Kappa terdiri atas tiga komponen utama:
 \begin{enumerate}[a.]
@@ -102,7 +102,7 @@ Dengan satu \textit{pipeline}, Arsitektur Kappa cocok untuk aplikasi berlatensi 
 \begin{figure}[H]
 \centering
 \includegraphics[width=1\textwidth]{gambar/Kappa-architecture-data-flow.png}
-\caption{Alur Data Arsitektur Kappa \cite{kappaarchitecture2020}}
+\caption{Alur Data Arsitektur Kappa \cite{kreps2014questioning}}
 \label{fig:lambda_vs_kappa}
 \end{figure}
 
@@ -391,7 +391,7 @@ pengembangan \textit{dashboard} interaktif pada lingkungan
 \textit{big data warehouse}. Platform ini terintegrasi dengan berbagai sistem,
 seperti \textit{Apache Kafka}, \textit{Prometheus}, \textit{InfluxDB}, dan
 \textit{Elasticsearch}, sehingga sesuai untuk pemantauan \textit{real-time}
-\cite{bhatt2024grafana}. Melalui antarmuka web, Grafana membantu pengguna
+\cite{sutanto2025wazuhgrafana}. Melalui antarmuka web, Grafana membantu pengguna
 memantau performa sistem, mendeteksi anomali, dan melakukan analisis
 operasional secara dinamis.
 
@@ -402,7 +402,7 @@ visualisasi interaktif yang diperbarui otomatis. Aliran data dari
 \textit{Extract--Transform--Load} (ETL) sebelum ditampilkan pada dasbor.
 Pendekatan ini mendukung paradigma \textit{real-time analytics}, sehingga
 pengguna dapat mengeksplorasi data terbaru tanpa menunggu siklus
-\textit{batch} \cite{patel2025streaming}.
+\textit{batch} \cite{devireddy2020realtimewarehouse}.
 
 \subsection{Evaluasi Deteksi Objek}
 
@@ -431,7 +431,7 @@ Pada skenario klasifikasi biner (kelas positif dan negatif), komponen evaluasi d
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{gambar/false_positive.png}
-\caption{Ilustrasi kategori hasil deteksi objek pada sistem \textit{object detection}: True Positive (TP), False Positive (FP), dan False Negative (FN) \cite{false_positive_2013}.}
+\caption{Ilustrasi kategori hasil deteksi objek pada sistem \textit{object detection}: True Positive (TP), False Positive (FP), dan False Negative (FN) \cite{lin2014microsoft}.}
 \label{fig:tp_fp_fn_tn}
 \end{figure}
 
@@ -463,7 +463,7 @@ kemudian digunakan untuk menghitung metrik agregat, terutama AP dan mAP.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{gambar/object-detection-metrics_3.jpg}
-\caption{Hubungan antara \textit{Precision}, \textit{Recall}, dan \textit{Intersection over Union} (IoU) pada sistem deteksi objek. Nilai IoU dihitung dari area tumpang tindih antara kotak prediksi dan anotasi \textit{ground truth} \cite{labelyourdata2024metrics}.}
+\caption{Hubungan antara \textit{Precision}, \textit{Recall}, dan \textit{Intersection over Union} (IoU) pada sistem deteksi objek. Nilai IoU dihitung dari area tumpang tindih antara kotak prediksi dan anotasi \textit{ground truth} sesuai protokol evaluasi deteksi objek \cite{lin2014microsoft}.}
 \label{fig:precision_recall_iou}
 \end{figure}
 

@@ -30,6 +30,12 @@ This folder contains Medium-ready blog drafts in a problem-solution format.
 3. `data-warehouse-to-grafana-big-data-analysis-workflow.md`
    - Comprehensive walkthrough of the analytics path from data warehouse to Grafana panels.
 
+4. `architecture-benchmark-testing-playbook.md`
+   - Technical benchmark playbook for testing architecture performance across CV, Kafka, Spark, and data mart layers.
+
+5. `bedah-code-benchmark-itera-smart-sentinel.md`
+   - Technical code dissection of benchmark internals from CV pipeline to Kafka, Spark, and resource profiling.
+
 ## Recommended Publish Order
 
 1. `phase-1-architecture-critique-problem-solution.md`
@@ -55,6 +61,12 @@ This folder contains Medium-ready blog drafts in a problem-solution format.
 
 8. `data-warehouse-to-grafana-big-data-analysis-workflow.md` (bonus)
    - Theme: deep technical walkthrough of big data analysis from warehouse semantic views to Grafana insights.
+
+9. `architecture-benchmark-testing-playbook.md` (bonus)
+   - Theme: technical methodology and evidence-driven results for architecture benchmarking.
+
+10. `bedah-code-benchmark-itera-smart-sentinel.md` (bonus)
+   - Theme: implementation-level walkthrough of benchmark code, metrics instrumentation, and evidence traceability.
 
 ## Quick Publishing Checklist (Per Post)
 
