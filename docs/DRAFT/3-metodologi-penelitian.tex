@@ -68,14 +68,9 @@ Augmentasi diterapkan hanya pada data latih untuk mengurangi \textit{overfitting
 \end{table}
 
 \section{Arsitektur Sistem}
-Sistem dibangun menggunakan \textit{Kappa Architecture} \cite{kreps2014questioning}. Pendekatan ini menempatkan pemrosesan aliran data sebagai jalur utama untuk data waktu nyata dan historis sehingga kompleksitas operasional lebih terkendali. Arsitektur sistem terdiri atas enam lapisan utama: \textit{Data Source Layer}, \textit{Ingestion \& Edge Intelligence Layer}, \textit{Buffering Layer}, \textit{Stream Processing Layer}, \textit{Persistence Layer}, dan \textit{Presentation Layer}. Arsitektur lengkap ditunjukkan pada Gambar~\ref{fig:architecture}.
+Sistem dibangun dengan \textit{Kappa Architecture} \cite{kreps2014questioning}, yang menempatkan pemrosesan aliran data sebagai jalur utama. Arsitektur ini terdiri atas enam lapisan utama dan ditunjukkan pada Gambar~\ref{fig:architecture}.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.95\textwidth]{gambar/kappa_arsitektur_helm.png}
-  \caption{Arsitektur Sistem Streaming-First Pelacakan Pelanggaran Helm}
-  \label{fig:architecture}
-\end{figure}
+
 
 \subsection{Data Source Layer}
 Lapisan ini merupakan sumber utama data video dari kamera CCTV di area pemantauan. Setiap kamera memiliki parameter unik, seperti \textit{frame rate}, resolusi, serta posisi geospasial yang direpresentasikan dalam basis data \textit{dim\_camera}. Data ini menjadi masukan utama untuk sistem \textit{Ingestion Service} di lapisan berikutnya.
@@ -101,6 +96,12 @@ Penyimpanan dilakukan secara \textit{upsert} agar data terbaru tetap konsisten t
 Lapisan ini menggunakan \textit{Grafana Dashboard} untuk penyajian visual hasil analitik. Visualisasi ini membantu tim manajemen dalam pemantauan dan pengambilan keputusan berbasis data secara \textit{real-time}.
 Dashboard juga menyediakan filter waktu dan lokasi kamera agar analisis operasional dapat dilakukan lebih cepat dan terarah.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1\textwidth]{gambar/kappa_arsitektur_helm.png}
+  \caption{Arsitektur Sistem Streaming-First Pelacakan Pelanggaran Helm}
+  \label{fig:architecture}
+\end{figure}
 \section{Perancangan Model YOLOv8 dan ByteTrack}
 Section ini menjelaskan perancangan model deteksi dan pelacakan, mulai dari proses pelatihan YOLOv8 hingga integrasi ByteTrack pada tahap inferensi.
 
@@ -153,7 +154,7 @@ Desain skema bintang secara visual ditunjukkan pada Gambar~\ref{fig:stardesign}.
 \end{figure}
 
 \section{Rancangan Dashboard Analitik}
-Visualisasi hasil deteksi dan pelacakan dirancang menggunakan \textit{Grafana} yang terhubung langsung ke \textit{data mart} berbasis SQL. \textit{Dashboard} menyediakan informasi operasional dan strategis, baik secara \textit{real-time} maupun historis. Untuk memudahkan pemantauan, antarmuka dibagi ke beberapa panel berdasarkan fungsi analitik.
+Visualisasi hasil deteksi dan pelacakan dirancang dengan \textit{Grafana} yang terhubung ke \textit{data mart}. Dashboard menyajikan informasi operasional dan historis dalam beberapa panel analitik.
 
 \subsection{Indikator Kinerja Utama (Key Performance Indicators)}
 Panel ini ditempatkan di bagian atas \textit{dashboard} untuk menampilkan ringkasan indikator utama secara cepat. Metrik yang ditampilkan meliputi:

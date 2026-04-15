@@ -11,6 +11,13 @@
 - Total perbaikan duplicate/ghost yang diterapkan:
 - Sumber tidak dapat diverifikasi:
 
+## Hard Rules (Wajib)
+- Semua klaim faktual wajib punya status evidence.
+- Jika evidence markdown tersedia, line evidence wajib ditulis.
+- Dilarang menulis kutipan, halaman, atau kesimpulan yang tidak ada di evidence.
+- Jika retrieval gagal atau bukti tidak cukup, status harus `unverifiable`.
+- Dilarang menandai `supported` tanpa line evidence yang valid.
+
 ## Temuan (Urut Severity)
 - Kritis:
 - Mayor:
@@ -27,6 +34,12 @@
 | No | Lokasi Klaim | Kalimat Klaim (Cuplikan) | Key Sitasi | Key Ada di .bib | Status URL/DOI | Status Korelasi | Evidence Ringkas | Halaman/Bagian | Jenis Isu | Rekomendasi |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | docs/DRAFT/1-pendahuluan.tex:L123 | Institut Teknologi Sumatera memiliki visi kampus aman dan nyaman... | itera2019renstra | ya | dapat diakses | supported | Dokumen Renstra menyebut visi institusi terkait kampus unggul dan berwawasan lingkungan. | Hal. 7 (jika tersedia), jika tidak: ringkasan kesimpulan | tidak ada | pertahankan |
+
+Aturan status korelasi:
+- `supported`: klaim didukung langsung oleh evidence.
+- `partially-supported`: evidence terkait, tetapi klaim lebih kuat dari bukti.
+- `unsupported`: evidence bertentangan atau tidak mendukung klaim.
+- `unverifiable`: sumber tidak dapat diakses atau bukti tidak memadai.
 
 ## Log Alur Download/Read (MCP Paper-Search)
 
@@ -45,6 +58,8 @@ Aturan pengisian claim table manual:
 - Cuplikan evidence harus verbatim dari markdown dan menyertakan line reference.
 - Jika tidak ada bukti yang cukup pada markdown evidence, isi status `unverifiable` dan jelaskan alasannya.
 - Dilarang mengarang halaman, kutipan, atau kesimpulan yang tidak ada di evidence.
+- Jika satu klaim memakai lebih dari satu key, tulis semua key dan minimal satu line evidence per key.
+- Gunakan path file relatif repo agar mudah diaudit ulang.
 
 ## Ringkasan Duplikasi dan Ghost Citation
 - Exact duplicate keys:

@@ -9,13 +9,13 @@
 % ============================================================
 \section{Pengembangan Model Deteksi Helm Berbasis YOLOv8}
 \label{sec:model-deteksi}
-Tahap fundamental dalam membangun arsitektur sistem pengawasan cerdas ini adalah pengembangan model visi komputer yang bertugas sebagai ekstraktor fitur spasial. Bagian ini menguraikan seluruh siklus rekayasa model deteksi objek berbasis YOLOv8, yang dirancang khusus untuk mengenali atribut keselamatan berkendara pada area gerbang kampus. Pembahasan diawali dengan analisis eksploratif terhadap karakteristik dataset mentah dan distribusi spasial target untuk meminimalkan potensi bias. Selanjutnya, diuraikan strategi pra-pemrosesan serta augmentasi data yang diimplementasikan guna mereplikasi distorsi visual di lingkungan luar ruang. Dinamika konvergensi selama proses pelatihan model kemudian dianalisis secara bertahap. Sebagai penutup, performa akhir algoritma dievaluasi secara kuantitatif menggunakan metrik standar, seperti \textit{Mean Average Precision} (mAP), untuk memvalidasi tingkat keandalan dan presisi inferensi sebelum model diintegrasikan ke dalam \textit{pipeline} pemrosesan aliran video waktu nyata.
+Bagian ini membahas pengembangan model deteksi berbasis YOLOv8 untuk mengenali atribut keselamatan berkendara di area gerbang kampus. Uraian mencakup analisis dataset, pra-pemrosesan dan augmentasi, dinamika pelatihan, serta evaluasi kinerja model sebelum diintegrasikan ke dalam \textit{pipeline} pemrosesan video waktu nyata.
 % ------------------------------------------------------------
 \subsection{Eksplorasi Data dan Analisis Distribusi Objek}
 \label{subsec:eda-dataset}
 % ------------------------------------------------------------
 
-Tahap awal pengembangan model diawali dengan analisis eksploratif terhadap dataset mentah dari tangkapan kamera CCTV. Dataset ini terdiri atas 390 citra unik dengan ukuran median $1280 \times 720$ piksel dan total 2.369 anotasi objek. Rincian distribusi anotasi tiap objek disajikan pada Tabel~\ref{tab:distribusi-objek}, dengan rata-rata 6,1 anotasi per citra.
+Tahap awal pengembangan model dimulai dengan analisis eksploratif terhadap dataset mentah dari tangkapan kamera CCTV. Dataset ini terdiri atas 390 citra unik dengan ukuran median $1280 \times 720$ piksel dan total 2.369 anotasi objek. Rincian distribusi anotasi tiap objek disajikan pada Tabel~\ref{tab:distribusi-objek}, dengan rata-rata 6,1 anotasi per citra.
 
 \begin{table}[htbp]
   \centering
@@ -34,7 +34,7 @@ Tahap awal pengembangan model diawali dengan analisis eksploratif terhadap datas
   \end{tabular}
 \end{table}
 
-Berdasarkan Tabel~\ref{tab:distribusi-objek}, proporsi antarobjek relatif seimbang. Objek \texttt{MOTORCYCLE} menjadi objek terbanyak (921 anotasi), diikuti oleh \texttt{DRIVER\_HELMET} (730 anotasi) dan \texttt{DRIVER\_NO\_HELMET} (718 anotasi) yang jumlahnya hampir setara. Keseimbangan ini penting dalam pendekatan \textit{deep learning} karena dapat mengurangi risiko \textit{class imbalance} yang memicu bias ke objek mayoritas. Literatur review menunjukkan bahwa pada kondisi ketidakseimbangan kelas yang tinggi, model cenderung bias terhadap kelas mayoritas dan pada kasus ekstrem dapat mengabaikan kelas minoritas, sehingga distribusi data yang lebih seimbang membantu menjaga sensitivitas model antarobjek \cite{oksuz2020imbalance,johnson2019imbalance}.
+Berdasarkan Tabel~\ref{tab:distribusi-objek}, proporsi antarobjek relatif seimbang. Objek \texttt{MOTORCYCLE} menjadi objek terbanyak (921 anotasi), diikuti oleh \texttt{DRIVER\_HELMET} (730 anotasi) dan \texttt{DRIVER\_NO\_HELMET} (718 anotasi) yang jumlahnya hampir setara. Keseimbangan ini penting dalam pendekatan \textit{deep learning} karena dapat mengurangi risiko \textit{class imbalance} yang memicu bias ke objek mayoritas. Pada kondisi ketidakseimbangan kelas yang tinggi, model cenderung bias terhadap kelas mayoritas dan pada kasus ekstrem dapat mengabaikan kelas minoritas \cite{oksuz2020imbalance,johnson2019imbalance}. Karena itu, distribusi data yang seimbang membantu menjaga sensitivitas model antarobjek.
 
 Selain distribusi kuantitatif, analisis posisi kemunculan objek di bidang pandang kamera juga diperlukan untuk menilai kualitas dataset. Sebaran spasial tiap objek divisualisasikan melalui \textit{annotation heatmap} pada Gambar~\ref{fig:heatmap-per-class}. Visualisasi ini menunjukkan frekuensi dan konsentrasi \textit{bounding box} pada \textit{grid} citra, dengan gradasi warna dari biru (intensitas rendah) hingga merah pekat (intensitas tinggi).
 
@@ -45,7 +45,7 @@ Selain distribusi kuantitatif, analisis posisi kemunculan objek di bidang pandan
 \label{fig:heatmap-per-class}
 \end{figure}
 
-Berdasarkan Gambar~\ref{fig:heatmap-per-class}, seluruh objek menunjukkan pola lokalisasi yang asimetris dan terkonsentrasi pada area tengah hingga kanan atas citra. Konsentrasi anotasi ini mencerminkan lintasan kendaraan roda dua di gerbang masuk sekaligus menunjukkan minimnya anotasi gangguan pada area latar yang pasif, seperti langit, trotoar, dan jalur berlawanan. Dalam konteks \textit{computer vision} untuk sistem pemantauan, pembatasan sebaran spasial melalui ekstraksi \textit{Region of Interest} (ROI) berdasarkan kontur jalan terbukti penting untuk mengurangi pemrosesan latar belakang yang tidak relevan. Kondisi ini membantu YOLOv8 memusatkan komputasi pada area yang lebih bermakna. Sebaran termal objek pelanggar (\texttt{DRIVER\_NO\_HELMET}) yang sedikit lebih meluas ke kiri juga mengindikasikan kemungkinan pola manuver tertentu. Temuan ini menunjukkan bahwa model tidak hanya mengenali fitur objek, tetapi juga menangkap pola spasial perilaku berkendara. Dengan area komputasi yang lebih fokus, potensi peningkatan presisi dan penurunan deteksi palsu (\textit{false positive}) menjadi lebih besar pada skenario inferensi waktu nyata.
+Berdasarkan Gambar~\ref{fig:heatmap-per-class}, seluruh objek menunjukkan pola lokalisasi asimetris yang terkonsentrasi pada area tengah hingga kanan atas citra. Konsentrasi ini mencerminkan lintasan utama kendaraan roda dua di gerbang masuk sekaligus menunjukkan minimnya anotasi gangguan pada latar pasif, seperti langit, trotoar, dan jalur berlawanan. Dalam konteks \textit{computer vision} untuk sistem pemantauan, pembatasan sebaran spasial melalui ekstraksi \textit{Region of Interest} (ROI) berbasis kontur jalan penting untuk mengurangi pemrosesan latar yang tidak relevan. Kondisi ini membantu YOLOv8 memusatkan komputasi pada area bermakna. Sebaran termal objek pelanggar (\texttt{DRIVER\_NO\_HELMET}) yang sedikit lebih meluas ke kiri juga mengindikasikan kemungkinan pola manuver tertentu. Dengan area komputasi yang lebih fokus, potensi peningkatan presisi dan penurunan deteksi palsu (\textit{false positive}) menjadi lebih besar pada skenario inferensi waktu nyata.
 
 % ------------------------------------------------------------
 % ------------------------------------------------------------
@@ -53,7 +53,7 @@ Berdasarkan Gambar~\ref{fig:heatmap-per-class}, seluruh objek menunjukkan pola l
 \label{subsec:preprocessing-augmentasi}
 % ------------------------------------------------------------
 
-Penerapan pra-pemrosesan dan augmentasi data berhasil mentransformasikan citra mentah menjadi 856 sampel pelatihan yang terstandarisasi. Pada tahap awal, seluruh citra dikalibrasi melalui \textit{auto-orient} dan diubah ukurannya (\textit{resize}) menjadi resolusi seragam $640 \times 640$ piksel. Tahap ini kemudian diperluas melalui teknik augmentasi yang menghasilkan tiga variasi citra sintetis untuk setiap citra asli. Rincian konfigurasi hiperparameter yang digunakan dalam proses ini disajikan pada Tabel~\ref{tab:augmentasi}.
+Penerapan pra-pemrosesan dan augmentasi data mentransformasikan citra mentah menjadi 856 sampel pelatihan terstandarisasi. Pada tahap awal, seluruh citra dikalibrasi melalui \textit{auto-orient} dan diubah ukurannya (\textit{resize}) menjadi resolusi seragam $640 \times 640$ piksel. Tahap ini diperluas melalui teknik augmentasi yang menghasilkan tiga variasi citra sintetis untuk setiap citra asli. Rincian konfigurasi hiperparameter yang digunakan disajikan pada Tabel~\ref{tab:augmentasi}.
 
 Strategi augmentasi yang diterapkan bertujuan untuk mereplikasi gangguan visual yang secara persisten terjadi pada lingkungan operasional kamera pengawas luar ruang. Hasil visualisasi dari tiap teknik augmentasi dapat diamati pada Gambar~\ref{fig:augmentasi-visual}.
 
@@ -64,7 +64,7 @@ Strategi augmentasi yang diterapkan bertujuan untuk mereplikasi gangguan visual 
 \label{fig:augmentasi-visual}
 \end{figure}
 
-Berdasarkan Gambar~\ref{fig:augmentasi-visual}, setiap transformasi geometris dan fotometrik memberikan kontribusi spesifik terhadap ketahanan model. Transformasi spasial berupa rotasi ($-8^\circ$ hingga $+8^\circ$) dan \textit{shear} ($\pm 10^\circ$), yang terlihat pada Gambar~\ref{fig:augmentasi-visual}(a) dan (b), mensimulasikan pergeseran sudut pandang dan inkonsistensi posisi kamera akibat getaran tiang atau hembusan angin. Penyesuaian ini memaksa model deteksi untuk mampu mengenali fitur spasial kendaraan tanpa bergantung pada orientasi horizon yang sempurna. Selanjutnya, modifikasi fotometrik melalui penyesuaian pencahayaan (\textit{exposure} $\pm 10\%$) dan penambahan \textit{noise} (hingga 1,09\%) merepresentasikan fluktuasi iluminasi harian dan kondisi cuaca, seperti yang ditunjukkan pada Gambar~\ref{fig:augmentasi-visual}(c) dan (e). Modifikasi ini secara krusial mencegah model mengalami \textit{overfitting} terhadap nilai intensitas warna spesifik pada dataset. Sebagai hasilnya, model terdorong untuk mengekstraksi representasi semantik yang lebih kuat, seperti kontur kendaraan atau bentuk atribut pengendara, alih-alih sekadar mencocokkan pola piksel warna \cite{shorten2019survey}. Pada aspek dinamika objek, Gambar~\ref{fig:augmentasi-visual}(d) dan (f) menunjukkan efek \textit{Gaussian blur} (hingga 1,4 piksel) dan \textit{motion blur}. Pada skenario pemantauan lalu lintas nyata, objek seperti sepeda motor sering melaju dengan kecepatan yang melampaui kemampuan rana kamera (\textit{shutter speed}), sehingga menghasilkan artefak visual yang kabur. Penambahan distorsi fokus dan artefak gerak ini esensial agar model mampu mempertahankan akurasi deteksi lintas bingkai waktu (\textit{frame}), meskipun kualitas fitur visual target terdegradasi secara sementara.
+Berdasarkan Gambar~\ref{fig:augmentasi-visual}, setiap transformasi geometris dan fotometrik memberi kontribusi spesifik terhadap ketahanan model. Transformasi spasial berupa rotasi ($-8^\circ$ hingga $+8^\circ$) dan \textit{shear} ($\pm 10^\circ$), seperti pada Gambar~\ref{fig:augmentasi-visual}(a) dan (b), mensimulasikan pergeseran sudut pandang dan inkonsistensi posisi kamera akibat getaran tiang atau hembusan angin. Penyesuaian ini mendorong model mengenali fitur spasial kendaraan tanpa bergantung pada orientasi horizon sempurna. Modifikasi fotometrik melalui penyesuaian pencahayaan (\textit{exposure} $\pm 10\%$) dan penambahan \textit{noise} (hingga 1,09\%), seperti pada Gambar~\ref{fig:augmentasi-visual}(c) dan (e), merepresentasikan fluktuasi iluminasi harian dan kondisi cuaca. Modifikasi ini membantu mencegah \textit{overfitting} terhadap intensitas warna tertentu, sehingga model terdorong mengekstraksi representasi semantik yang lebih kuat \cite{shorten2019survey}. Pada aspek dinamika objek, Gambar~\ref{fig:augmentasi-visual}(d) dan (f) menunjukkan efek \textit{Gaussian blur} (hingga 1,4 piksel) dan \textit{motion blur}. Distorsi fokus dan artefak gerak ini penting agar model tetap mampu mempertahankan akurasi deteksi lintas bingkai waktu (\textit{frame}) meskipun kualitas fitur target menurun sementara.
 
 % ------------------------------------------------------------
 \subsection{Konfigurasi Pemisahan Dataset dan Dinamika Pelatihan}
@@ -81,7 +81,7 @@ Walaupun sempat berfluktuasi, model menunjukkan kemampuan koreksi yang baik. Mel
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{gambar/log_traning_model.png}
+\includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{gambar/log_traning_model.png}
 \caption{Kurva pelatihan dan validasi model YOLOv8 selama 300 \textit{epoch}, mencakup \textit{box loss}, \textit{class loss}, \textit{DFL}, serta metrik \textit{precision}, \textit{recall}, dan mAP.}
 \label{fig:training-graphs}
 \end{figure}
@@ -144,11 +144,11 @@ Secara keseluruhan, nilai mAP 90,0\% menegaskan bahwa modul visi komputer telah 
 % ============================================================
 \section{Integrasi YOLOv8 dan ByteTrack dalam Pipeline \textit{Streaming Real-time}}
 \label{sec:integrasi-pipeline}
-Tahap krusial setelah model ekstraksi fitur spasial berhasil divalidasi adalah mengintegrasikannya ke dalam sebuah ekosistem pemrosesan aliran video waktu nyata (\textit{real-time video streaming}). Bagian ini menguraikan arsitektur hulu-ke-hilir (\textit{end-to-end}) yang menggabungkan kemampuan deteksi YOLOv8 dengan algoritma pelacakan multiobjek ByteTrack untuk menjaga persistensi identitas kendaraan. Pembahasan mencakup desain orkestrasi \textit{pipeline}, penerapan penyaring spasial (\textit{Intersection over Area}) dan temporal (\textit{N-Frame}) untuk meminimalisasi deteksi palsu, hingga evaluasi terhadap beban komputasi di simpul tepi (\textit{edge throughput} dan latensi). Sebagai penutup, performa infrastruktur distribusi data menggunakan Apache Kafka dan orkestrasi \textit{micro-batch} pada Apache Spark dievaluasi untuk memvalidasi ketahanan sistem terhadap lonjakan beban operasional.
+Tahap krusial setelah model ekstraksi fitur spasial divalidasi adalah integrasi ke ekosistem pemrosesan aliran video waktu nyata (\textit{real-time video streaming}). Bagian ini menguraikan arsitektur hulu-ke-hilir (\textit{end-to-end}) yang menggabungkan deteksi YOLOv8 dan pelacakan multiobjek ByteTrack untuk menjaga persistensi identitas kendaraan. Pembahasan mencakup desain orkestrasi \textit{pipeline}, penerapan penyaring spasial (\textit{Intersection over Area}) dan temporal (\textit{N-Frame}) untuk meminimalkan deteksi palsu, serta evaluasi beban komputasi di simpul tepi (\textit{edge throughput} dan latensi). Sebagai penutup, performa infrastruktur distribusi data dengan Apache Kafka dan orkestrasi \textit{micro-batch} Apache Spark dievaluasi untuk memvalidasi ketahanan sistem terhadap lonjakan beban operasional.
 
 \subsection{Arsitektur dan Orkestrasi Pipeline Integrasi}
 \label{subsec:pipeline-architecture}
-Implementasi arsitektur \textit{streaming} memerlukan alur transformasi data yang terstruktur agar informasi mentah dapat dikonversi menjadi wawasan yang bermakna tanpa memicu beban komputasi berlebih. Subbagian ini membedah rancangan orkestrasi \textit{pipeline} pada simpul tepi yang membagi proses analitik ke dalam tahapan-tahapan sekuensial. Pemaparan difokuskan pada metamorfosis data, dimulai dari akuisisi matriks piksel, ekstraksi fitur lokalisasi, penetapan identitas objek, penyaringan berbasis aturan (\textit{rule-based filtering}), hingga serialisasi akhir menjadi aliran peristiwa (\textit{event stream}) berformat JSON yang siap ditransmisikan ke pialang pesan (\textit{message broker}).
+Implementasi arsitektur \textit{streaming} memerlukan alur transformasi data yang terstruktur agar informasi mentah dapat dikonversi menjadi wawasan tanpa memicu beban komputasi berlebih. Subbagian ini membedah rancangan orkestrasi \textit{pipeline} pada simpul tepi yang membagi proses analitik ke dalam tahapan sekuensial. Pemaparan difokuskan pada perubahan data, mulai dari akuisisi matriks piksel, ekstraksi fitur lokalisasi, penetapan identitas objek, penyaringan berbasis aturan (\textit{rule-based filtering}), hingga serialisasi akhir menjadi aliran peristiwa (\textit{event stream}) berformat JSON yang siap ditransmisikan ke pialang pesan (\textit{message broker}).
 % ------------------------------------------------------------------
 \subsubsection{Diagram Alur Transformasi Data}
 \label{subsubsec:pipeline-flowchart}
@@ -244,8 +244,9 @@ Pada tahap awal, modul akuisisi mengubah \textit{frame} video menjadi matriks nu
 \centering
 \caption{Representasi data \textit{output} inferensi YOLOv8 pada \textit{frame} awal. Volume data menyusut drastis dari jutaan piksel menjadi larik parameter spasial.}
 \label{tab:output-yolo}
-\small
-\begin{tabular}{clccccc}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.4cm} p{3.2cm} c c c c c}
 \toprule
 \textbf{ID Deteksi} & \textbf{Kategori objek} & \textbf{X1} & \textbf{Y1} & \textbf{X2} & \textbf{Y2} & \textbf{Confidence} \\
 \midrule
@@ -257,7 +258,7 @@ Pada tahap awal, modul akuisisi mengubah \textit{frame} video menjadi matriks nu
 \end{tabular}
 \end{table}
 
-Analisis pada Tabel~\ref{tab:output-yolo} menunjukkan efisiensi komputasi yang tinggi pada arsitektur pendeteksi satu tahap. Transformasi dari piksel menjadi larik parameter numerik menunjukkan reduksi ukuran data yang signifikan. Redmon dkk. (2016) menegaskan bahwa penyederhanaan deteksi menjadi regresi spasial memungkinkan model mempertahankan laju bingkai tinggi tanpa menurunkan akurasi lokalisasi objek \cite{redmon2016you}. Kemampuan kompresi semantik ini menjadi prasyarat agar sistem dapat berjalan waktu nyata pada perangkat keras terbatas.
+Analisis pada Tabel~\ref{tab:output-yolo} menunjukkan bahwa keluaran inferensi YOLOv8 telah berbentuk representasi spasial yang ringkas dan informatif, yaitu koordinat \textit{bounding box}, kategori objek, dan skor \textit{confidence}. Pada \textit{frame} awal, dua objek \texttt{MOTORCYCLE} dan dua objek \texttt{DRIVER\_HELMET} terdeteksi dengan skor keyakinan yang relatif tinggi, yaitu 0{,}8840 hingga 0{,}9398. Temuan ini menunjukkan bahwa model tidak hanya mampu melakukan lokalisasi objek pada posisi yang relevan, tetapi juga memberikan tingkat keyakinan yang cukup kuat untuk tahap pelacakan dan validasi berikutnya. Dengan demikian, tabel ini lebih tepat merepresentasikan hasil ekstraksi fitur spasial awal yang akan dilanjutkan pada tahap berikutnya.
 
 % ------------------------------------------------------------------
 \subsubsection{Tahap 3 \& 4: Pelacakan Multi-Objek dan Asosiasi Spasial (IoA)}
@@ -412,14 +413,15 @@ Hasil menunjukkan bahwa sistem pelacakan dapat mencatat 134 objek unik dan tetap
 
 Berdasarkan hasil pengujian, kestabilan pelacakan juga tetap terjaga pada kondisi oklusi, yaitu saat objek tertutup oleh kendaraan lain. Hasil ini terlihat pada urutan gambar di Gambar~\ref{fig:occlusion-handling}, di mana identitas objek tetap dilanjutkan setelah objek terlihat kembali.
 
+
+Analisis lanjutan menunjukkan bahwa kemampuan ini didukung oleh dua komponen utama. Pertama, mekanisme asosiasi dua tahap tetap memanfaatkan deteksi dengan nilai keyakinan rendah untuk menyambung lintasan objek yang sempat hilang. Kedua, penyangga pelacakan selama 60 \textit{frame} memberi waktu agar identitas objek tidak langsung terputus saat terjadi halangan. Secara praktis, kombinasi keduanya membuat pencatatan pelanggaran lebih andal pada kondisi lalu lintas nyata. Dengan demikian, pengendara tanpa helm tetap dapat terdeteksi meskipun sempat tertutup kendaraan lain.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{gambar/figure_sequence_abc.png}
 \caption{Sekuens visual ketahanan pelacakan ByteTrack saat menangani oklusi. Identitas \textit{Track ID} tetap dipertahankan secara persisten meskipun visibilitas objek sempat terhalang oleh kendaraan lain.}
 \label{fig:occlusion-handling}
 \end{figure}
-
-Analisis lanjutan menunjukkan bahwa kemampuan ini didukung oleh dua komponen utama. Pertama, mekanisme asosiasi dua tahap tetap memanfaatkan deteksi dengan nilai keyakinan rendah untuk menyambung lintasan objek yang sempat hilang. Kedua, penyangga pelacakan selama 60 \textit{frame} memberi waktu agar identitas objek tidak langsung terputus saat terjadi halangan. Secara praktis, kombinasi keduanya membuat pencatatan pelanggaran lebih andal pada kondisi lalu lintas nyata. Dengan demikian, pengendara tanpa helm tetap dapat terdeteksi meskipun sempat tertutup kendaraan lain.
 
 % ============================================================
 \subsection{Evaluasi Logika Spasial (IoA) dan Temporal (\textit{N-Frame})}
@@ -500,7 +502,7 @@ Hasil analisis menunjukkan bahwa kinerja sistem pemrosesan video waktu nyata dap
 \addlegendentry{Garis Rata-rata (18,9 FPS)}
 \end{axis}
 \end{tikzpicture}
-\caption{Dinamika \textit{throughput} pemrosesan \textit{pipeline end-to-end}. Kinerja terbukti konstan di angka $\sim$18,9 FPS tanpa mengalami indikasi \textit{memory leak} seiring berjalannya waktu.}
+\caption{Dinamika \textit{throughput} pemrosesan \textit{pipeline end-to-end}. Kinerja terbukti konstan di kisaran 18,9 FPS tanpa mengalami indikasi \textit{memory leak} seiring berjalannya waktu.}
 \label{fig:fps-timeseries-evidence}
 \end{figure}
 
@@ -589,7 +591,7 @@ Hasil pengamatan ini sejalan dengan prinsip kerja Spark Structured Streaming, ya
 \section{Implementasi \textit{Data Mart} Analitik Pelanggaran Helm}
 \label{sec:data-mart}
 
-Tahap hilir dari arsitektur sistem pengawasan ini adalah konsolidasi aliran peristiwa (\textit{event stream}) menjadi wawasan operasional yang terukur dan dapat ditindaklanjuti. Bagian ini menguraikan transformasi data tersebut melalui tiga pilar utama. Pertama, implementasi gudang penyimpanan analitik berbasis skema bintang (\textit{star schema}) pada PostgreSQL. Kedua, perancangan antarmuka dasbor interaktif waktu nyata (\textit{real-time dashboard}) menggunakan Grafana. Ketiga, evaluasi analitik secara mendalam berdasarkan rekaman operasional lapangan guna memvalidasi efektivitas sistem sebagai instrumen Sistem Pendukung Keputusan (\textit{Decision Support System}) dalam manajemen keselamatan kampus.
+Tahap hilir arsitektur sistem pengawasan ini adalah konsolidasi aliran peristiwa (\textit{event stream}) menjadi wawasan operasional yang terukur dan dapat ditindaklanjuti. Bagian ini menguraikan transformasi data melalui tiga pilar utama. Pertama, implementasi gudang penyimpanan analitik berbasis skema bintang (\textit{star schema}) pada PostgreSQL. Kedua, perancangan antarmuka dasbor interaktif waktu nyata (\textit{real-time dashboard}) menggunakan Grafana. Ketiga, evaluasi analitik berdasarkan rekaman operasional lapangan untuk memvalidasi efektivitas sistem sebagai instrumen Sistem Pendukung Keputusan (\textit{Decision Support System}) dalam manajemen keselamatan kampus.
 % ------------------------------------------------------------
 \subsection{Implementasi \textit{Data Mart} Berbasis Skema Bintang (\textit{Star Schema})}
 \label{subsec:implementasi-star-schema}
