@@ -36,6 +36,9 @@ This folder contains Medium-ready blog drafts in a problem-solution format.
 5. `bedah-code-benchmark-itera-smart-sentinel.md`
    - Technical code dissection of benchmark internals from CV pipeline to Kafka, Spark, and resource profiling.
 
+6. `single-camera-big-data-multicamera-evidence-medium.md`
+   - Medium-style clarification article on single-camera scope vs big-data claim, including multi-camera simulation evidence plan linked to thesis objectives and limitations.
+
 ## Recommended Publish Order
 
 1. `phase-1-architecture-critique-problem-solution.md`
@@ -67,6 +70,9 @@ This folder contains Medium-ready blog drafts in a problem-solution format.
 
 10. `bedah-code-benchmark-itera-smart-sentinel.md` (bonus)
    - Theme: implementation-level walkthrough of benchmark code, metrics instrumentation, and evidence traceability.
+
+11. `single-camera-big-data-multicamera-evidence-medium.md` (bonus)
+   - Theme: defendable argument for big-data-readiness with explicit multi-camera simulation roadmap and evidence checklist.
 
 ## Quick Publishing Checklist (Per Post)
 
