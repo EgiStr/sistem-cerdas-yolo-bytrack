@@ -1,0 +1,1375 @@
+{
+  "bytetrack_stability": {
+    "total_unique_tracks": 134,
+    "avg_objects_per_frame": 3.36,
+    "max_objects_simultaneous": 11,
+    "id_switch_incidents": 0,
+    "avg_track_lifetime_frames": 82.2,
+    "avg_frames_visible": 75.3,
+    "avg_visibility_ratio": 0.933,
+    "max_track_lifetime_frames": 419,
+    "tracks_high_continuity_pct": 88.8,
+    "total_frames_processed": 3001
+  },
+  "filtering_funnel": {
+    "total_raw_detections_all_classes": 11172,
+    "total_raw_no_helmet_detections": 4068,
+    "total_no_helmet_with_tracker_id": 4068,
+    "total_passed_ioa_filter": 3628,
+    "total_n_frame_confirmed_instances": 3512,
+    "total_unique_violations_after_dedup": 57,
+    "filtering_ratio_raw_to_final": 71.4,
+    "ioa_filter_pass_rate_pct": 89.2,
+    "dedup_reduction_pct": 98.4
+  },
+  "latency_decomposition": {
+    "fps": {
+      "mean": 18.9,
+      "median": 18.9,
+      "min": 9.49,
+      "max": 22.28,
+      "p5": 17.38,
+      "p95": 20.44,
+      "p99": 21.14,
+      "std": 1.0
+    },
+    "yolo_ms": {
+      "mean": 51.39,
+      "median": 51.28,
+      "min": 44.88,
+      "max": 102.44,
+      "p5": 47.69,
+      "p95": 55.48,
+      "p99": 59.04,
+      "std": 2.93
+    },
+    "bytetrack_ms": {
+      "mean": 1.62,
+      "median": 1.72,
+      "min": 0.0,
+      "max": 7.75,
+      "p5": 0.01,
+      "p95": 2.8,
+      "p99": 3.23,
+      "std": 0.82
+    },
+    "violation_ms": {
+      "mean": 0.05,
+      "median": 0.05,
+      "min": 0.0,
+      "max": 0.65,
+      "p5": 0.0,
+      "p95": 0.07,
+      "p99": 0.4,
+      "std": 0.05
+    },
+    "total_ms": {
+      "mean": 53.06,
+      "median": 52.92,
+      "min": 44.89,
+      "max": 105.37,
+      "p5": 48.92,
+      "p95": 57.52,
+      "p99": 61.04,
+      "std": 3.23
+    },
+    "total_wall_time_s": 166.09,
+    "yolo_pct": 96.8,
+    "bytetrack_pct": 3.1,
+    "violation_pct": 0.1
+  },
+  "fps_timeseries": [
+    {
+      "frame": 5,
+      "fps": 17.02
+    },
+    {
+      "frame": 15,
+      "fps": 18.02
+    },
+    {
+      "frame": 25,
+      "fps": 18.25
+    },
+    {
+      "frame": 35,
+      "fps": 18.35
+    },
+    {
+      "frame": 45,
+      "fps": 18.72
+    },
+    {
+      "frame": 55,
+      "fps": 18.34
+    },
+    {
+      "frame": 65,
+      "fps": 18.75
+    },
+    {
+      "frame": 75,
+      "fps": 17.99
+    },
+    {
+      "frame": 85,
+      "fps": 18.39
+    },
+    {
+      "frame": 95,
+      "fps": 17.73
+    },
+    {
+      "frame": 105,
+      "fps": 18.18
+    },
+    {
+      "frame": 115,
+      "fps": 18.59
+    },
+    {
+      "frame": 125,
+      "fps": 17.91
+    },
+    {
+      "frame": 135,
+      "fps": 18.35
+    },
+    {
+      "frame": 145,
+      "fps": 18.2
+    },
+    {
+      "frame": 155,
+      "fps": 18.4
+    },
+    {
+      "frame": 165,
+      "fps": 18.43
+    },
+    {
+      "frame": 175,
+      "fps": 19.08
+    },
+    {
+      "frame": 185,
+      "fps": 19.82
+    },
+    {
+      "frame": 195,
+      "fps": 19.63
+    },
+    {
+      "frame": 205,
+      "fps": 19.78
+    },
+    {
+      "frame": 215,
+      "fps": 19.11
+    },
+    {
+      "frame": 225,
+      "fps": 19.49
+    },
+    {
+      "frame": 235,
+      "fps": 19.23
+    },
+    {
+      "frame": 245,
+      "fps": 18.86
+    },
+    {
+      "frame": 255,
+      "fps": 19.5
+    },
+    {
+      "frame": 265,
+      "fps": 19.24
+    },
+    {
+      "frame": 275,
+      "fps": 18.79
+    },
+    {
+      "frame": 285,
+      "fps": 19.17
+    },
+    {
+      "frame": 295,
+      "fps": 19.18
+    },
+    {
+      "frame": 305,
+      "fps": 19.93
+    },
+    {
+      "frame": 315,
+      "fps": 18.45
+    },
+    {
+      "frame": 325,
+      "fps": 18.3
+    },
+    {
+      "frame": 335,
+      "fps": 19.41
+    },
+    {
+      "frame": 345,
+      "fps": 19.19
+    },
+    {
+      "frame": 355,
+      "fps": 18.96
+    },
+    {
+      "frame": 365,
+      "fps": 18.4
+    },
+    {
+      "frame": 375,
+      "fps": 18.71
+    },
+    {
+      "frame": 385,
+      "fps": 18.44
+    },
+    {
+      "frame": 395,
+      "fps": 18.71
+    },
+    {
+      "frame": 405,
+      "fps": 18.26
+    },
+    {
+      "frame": 415,
+      "fps": 18.69
+    },
+    {
+      "frame": 425,
+      "fps": 19.1
+    },
+    {
+      "frame": 435,
+      "fps": 18.6
+    },
+    {
+      "frame": 445,
+      "fps": 19.32
+    },
+    {
+      "frame": 455,
+      "fps": 18.13
+    },
+    {
+      "frame": 465,
+      "fps": 18.26
+    },
+    {
+      "frame": 475,
+      "fps": 18.87
+    },
+    {
+      "frame": 485,
+      "fps": 18.64
+    },
+    {
+      "frame": 495,
+      "fps": 18.38
+    },
+    {
+      "frame": 505,
+      "fps": 18.57
+    },
+    {
+      "frame": 515,
+      "fps": 18.0
+    },
+    {
+      "frame": 525,
+      "fps": 17.97
+    },
+    {
+      "frame": 535,
+      "fps": 18.03
+    },
+    {
+      "frame": 545,
+      "fps": 18.3
+    },
+    {
+      "frame": 555,
+      "fps": 18.31
+    },
+    {
+      "frame": 565,
+      "fps": 18.36
+    },
+    {
+      "frame": 575,
+      "fps": 18.33
+    },
+    {
+      "frame": 585,
+      "fps": 17.57
+    },
+    {
+      "frame": 595,
+      "fps": 18.04
+    },
+    {
+      "frame": 605,
+      "fps": 17.37
+    },
+    {
+      "frame": 615,
+      "fps": 18.24
+    },
+    {
+      "frame": 625,
+      "fps": 18.33
+    },
+    {
+      "frame": 635,
+      "fps": 17.34
+    },
+    {
+      "frame": 645,
+      "fps": 19.13
+    },
+    {
+      "frame": 655,
+      "fps": 18.38
+    },
+    {
+      "frame": 665,
+      "fps": 18.32
+    },
+    {
+      "frame": 675,
+      "fps": 18.25
+    },
+    {
+      "frame": 685,
+      "fps": 19.31
+    },
+    {
+      "frame": 695,
+      "fps": 19.66
+    },
+    {
+      "frame": 705,
+      "fps": 20.03
+    },
+    {
+      "frame": 715,
+      "fps": 19.49
+    },
+    {
+      "frame": 725,
+      "fps": 19.53
+    },
+    {
+      "frame": 735,
+      "fps": 18.7
+    },
+    {
+      "frame": 745,
+      "fps": 18.37
+    },
+    {
+      "frame": 755,
+      "fps": 18.53
+    },
+    {
+      "frame": 765,
+      "fps": 18.96
+    },
+    {
+      "frame": 775,
+      "fps": 18.32
+    },
+    {
+      "frame": 785,
+      "fps": 18.81
+    },
+    {
+      "frame": 795,
+      "fps": 18.72
+    },
+    {
+      "frame": 805,
+      "fps": 18.86
+    },
+    {
+      "frame": 815,
+      "fps": 18.09
+    },
+    {
+      "frame": 825,
+      "fps": 18.88
+    },
+    {
+      "frame": 835,
+      "fps": 19.23
+    },
+    {
+      "frame": 845,
+      "fps": 18.85
+    },
+    {
+      "frame": 855,
+      "fps": 19.04
+    },
+    {
+      "frame": 865,
+      "fps": 18.9
+    },
+    {
+      "frame": 875,
+      "fps": 19.37
+    },
+    {
+      "frame": 885,
+      "fps": 18.65
+    },
+    {
+      "frame": 895,
+      "fps": 18.94
+    },
+    {
+      "frame": 905,
+      "fps": 19.14
+    },
+    {
+      "frame": 915,
+      "fps": 18.93
+    },
+    {
+      "frame": 925,
+      "fps": 19.01
+    },
+    {
+      "frame": 935,
+      "fps": 19.22
+    },
+    {
+      "frame": 945,
+      "fps": 18.85
+    },
+    {
+      "frame": 955,
+      "fps": 18.77
+    },
+    {
+      "frame": 965,
+      "fps": 19.39
+    },
+    {
+      "frame": 975,
+      "fps": 18.97
+    },
+    {
+      "frame": 985,
+      "fps": 19.03
+    },
+    {
+      "frame": 995,
+      "fps": 17.68
+    },
+    {
+      "frame": 1005,
+      "fps": 18.93
+    },
+    {
+      "frame": 1015,
+      "fps": 18.37
+    },
+    {
+      "frame": 1025,
+      "fps": 18.38
+    },
+    {
+      "frame": 1035,
+      "fps": 18.26
+    },
+    {
+      "frame": 1045,
+      "fps": 18.81
+    },
+    {
+      "frame": 1055,
+      "fps": 18.51
+    },
+    {
+      "frame": 1065,
+      "fps": 18.19
+    },
+    {
+      "frame": 1075,
+      "fps": 18.09
+    },
+    {
+      "frame": 1085,
+      "fps": 17.6
+    },
+    {
+      "frame": 1095,
+      "fps": 18.4
+    },
+    {
+      "frame": 1105,
+      "fps": 19.3
+    },
+    {
+      "frame": 1115,
+      "fps": 19.52
+    },
+    {
+      "frame": 1125,
+      "fps": 18.93
+    },
+    {
+      "frame": 1135,
+      "fps": 18.68
+    },
+    {
+      "frame": 1145,
+      "fps": 18.68
+    },
+    {
+      "frame": 1155,
+      "fps": 19.29
+    },
+    {
+      "frame": 1165,
+      "fps": 18.98
+    },
+    {
+      "frame": 1175,
+      "fps": 19.33
+    },
+    {
+      "frame": 1185,
+      "fps": 19.33
+    },
+    {
+      "frame": 1195,
+      "fps": 19.38
+    },
+    {
+      "frame": 1205,
+      "fps": 19.19
+    },
+    {
+      "frame": 1215,
+      "fps": 19.15
+    },
+    {
+      "frame": 1225,
+      "fps": 18.94
+    },
+    {
+      "frame": 1235,
+      "fps": 18.46
+    },
+    {
+      "frame": 1245,
+      "fps": 19.53
+    },
+    {
+      "frame": 1255,
+      "fps": 19.15
+    },
+    {
+      "frame": 1265,
+      "fps": 18.43
+    },
+    {
+      "frame": 1275,
+      "fps": 18.94
+    },
+    {
+      "frame": 1285,
+      "fps": 18.64
+    },
+    {
+      "frame": 1295,
+      "fps": 18.93
+    },
+    {
+      "frame": 1305,
+      "fps": 18.6
+    },
+    {
+      "frame": 1315,
+      "fps": 18.04
+    },
+    {
+      "frame": 1325,
+      "fps": 18.29
+    },
+    {
+      "frame": 1335,
+      "fps": 18.83
+    },
+    {
+      "frame": 1345,
+      "fps": 18.32
+    },
+    {
+      "frame": 1355,
+      "fps": 18.94
+    },
+    {
+      "frame": 1365,
+      "fps": 18.98
+    },
+    {
+      "frame": 1375,
+      "fps": 19.01
+    },
+    {
+      "frame": 1385,
+      "fps": 19.3
+    },
+    {
+      "frame": 1395,
+      "fps": 19.16
+    },
+    {
+      "frame": 1405,
+      "fps": 19.5
+    },
+    {
+      "frame": 1415,
+      "fps": 19.95
+    },
+    {
+      "frame": 1425,
+      "fps": 20.15
+    },
+    {
+      "frame": 1435,
+      "fps": 20.09
+    },
+    {
+      "frame": 1445,
+      "fps": 19.88
+    },
+    {
+      "frame": 1455,
+      "fps": 19.02
+    },
+    {
+      "frame": 1465,
+      "fps": 19.11
+    },
+    {
+      "frame": 1475,
+      "fps": 19.23
+    },
+    {
+      "frame": 1485,
+      "fps": 19.12
+    },
+    {
+      "frame": 1495,
+      "fps": 19.35
+    },
+    {
+      "frame": 1505,
+      "fps": 18.75
+    },
+    {
+      "frame": 1515,
+      "fps": 19.39
+    },
+    {
+      "frame": 1525,
+      "fps": 19.26
+    },
+    {
+      "frame": 1535,
+      "fps": 18.73
+    },
+    {
+      "frame": 1545,
+      "fps": 18.83
+    },
+    {
+      "frame": 1555,
+      "fps": 18.76
+    },
+    {
+      "frame": 1565,
+      "fps": 19.34
+    },
+    {
+      "frame": 1575,
+      "fps": 18.38
+    },
+    {
+      "frame": 1585,
+      "fps": 18.45
+    },
+    {
+      "frame": 1595,
+      "fps": 18.45
+    },
+    {
+      "frame": 1605,
+      "fps": 18.62
+    },
+    {
+      "frame": 1615,
+      "fps": 18.54
+    },
+    {
+      "frame": 1625,
+      "fps": 18.38
+    },
+    {
+      "frame": 1635,
+      "fps": 18.8
+    },
+    {
+      "frame": 1645,
+      "fps": 18.63
+    },
+    {
+      "frame": 1655,
+      "fps": 19.01
+    },
+    {
+      "frame": 1665,
+      "fps": 18.85
+    },
+    {
+      "frame": 1675,
+      "fps": 19.09
+    },
+    {
+      "frame": 1685,
+      "fps": 18.91
+    },
+    {
+      "frame": 1695,
+      "fps": 19.34
+    },
+    {
+      "frame": 1705,
+      "fps": 19.49
+    },
+    {
+      "frame": 1715,
+      "fps": 18.88
+    },
+    {
+      "frame": 1725,
+      "fps": 18.69
+    },
+    {
+      "frame": 1735,
+      "fps": 18.75
+    },
+    {
+      "frame": 1745,
+      "fps": 18.5
+    },
+    {
+      "frame": 1755,
+      "fps": 18.96
+    },
+    {
+      "frame": 1765,
+      "fps": 19.33
+    },
+    {
+      "frame": 1775,
+      "fps": 19.17
+    },
+    {
+      "frame": 1785,
+      "fps": 19.34
+    },
+    {
+      "frame": 1795,
+      "fps": 19.61
+    },
+    {
+      "frame": 1805,
+      "fps": 19.55
+    },
+    {
+      "frame": 1815,
+      "fps": 18.83
+    },
+    {
+      "frame": 1825,
+      "fps": 18.88
+    },
+    {
+      "frame": 1835,
+      "fps": 18.86
+    },
+    {
+      "frame": 1845,
+      "fps": 19.31
+    },
+    {
+      "frame": 1855,
+      "fps": 19.0
+    },
+    {
+      "frame": 1865,
+      "fps": 20.17
+    },
+    {
+      "frame": 1875,
+      "fps": 20.47
+    },
+    {
+      "frame": 1885,
+      "fps": 20.25
+    },
+    {
+      "frame": 1895,
+      "fps": 19.85
+    },
+    {
+      "frame": 1905,
+      "fps": 19.42
+    },
+    {
+      "frame": 1915,
+      "fps": 20.14
+    },
+    {
+      "frame": 1925,
+      "fps": 19.53
+    },
+    {
+      "frame": 1935,
+      "fps": 19.63
+    },
+    {
+      "frame": 1945,
+      "fps": 19.12
+    },
+    {
+      "frame": 1955,
+      "fps": 19.35
+    },
+    {
+      "frame": 1965,
+      "fps": 19.78
+    },
+    {
+      "frame": 1975,
+      "fps": 19.36
+    },
+    {
+      "frame": 1985,
+      "fps": 19.12
+    },
+    {
+      "frame": 1995,
+      "fps": 18.78
+    },
+    {
+      "frame": 2005,
+      "fps": 18.96
+    },
+    {
+      "frame": 2015,
+      "fps": 18.83
+    },
+    {
+      "frame": 2025,
+      "fps": 18.93
+    },
+    {
+      "frame": 2035,
+      "fps": 19.26
+    },
+    {
+      "frame": 2045,
+      "fps": 18.29
+    },
+    {
+      "frame": 2055,
+      "fps": 18.08
+    },
+    {
+      "frame": 2065,
+      "fps": 18.39
+    },
+    {
+      "frame": 2075,
+      "fps": 18.83
+    },
+    {
+      "frame": 2085,
+      "fps": 19.16
+    },
+    {
+      "frame": 2095,
+      "fps": 18.65
+    },
+    {
+      "frame": 2105,
+      "fps": 18.59
+    },
+    {
+      "frame": 2115,
+      "fps": 19.15
+    },
+    {
+      "frame": 2125,
+      "fps": 18.5
+    },
+    {
+      "frame": 2135,
+      "fps": 19.2
+    },
+    {
+      "frame": 2145,
+      "fps": 18.79
+    },
+    {
+      "frame": 2155,
+      "fps": 18.33
+    },
+    {
+      "frame": 2165,
+      "fps": 19.53
+    },
+    {
+      "frame": 2175,
+      "fps": 18.3
+    },
+    {
+      "frame": 2185,
+      "fps": 18.83
+    },
+    {
+      "frame": 2195,
+      "fps": 18.39
+    },
+    {
+      "frame": 2205,
+      "fps": 18.82
+    },
+    {
+      "frame": 2215,
+      "fps": 18.69
+    },
+    {
+      "frame": 2225,
+      "fps": 19.08
+    },
+    {
+      "frame": 2235,
+      "fps": 18.46
+    },
+    {
+      "frame": 2245,
+      "fps": 18.95
+    },
+    {
+      "frame": 2255,
+      "fps": 18.77
+    },
+    {
+      "frame": 2265,
+      "fps": 19.67
+    },
+    {
+      "frame": 2275,
+      "fps": 19.15
+    },
+    {
+      "frame": 2285,
+      "fps": 19.11
+    },
+    {
+      "frame": 2295,
+      "fps": 18.27
+    },
+    {
+      "frame": 2305,
+      "fps": 18.37
+    },
+    {
+      "frame": 2315,
+      "fps": 18.41
+    },
+    {
+      "frame": 2325,
+      "fps": 18.92
+    },
+    {
+      "frame": 2335,
+      "fps": 18.74
+    },
+    {
+      "frame": 2345,
+      "fps": 19.09
+    },
+    {
+      "frame": 2355,
+      "fps": 18.98
+    },
+    {
+      "frame": 2365,
+      "fps": 18.3
+    },
+    {
+      "frame": 2375,
+      "fps": 18.48
+    },
+    {
+      "frame": 2385,
+      "fps": 18.35
+    },
+    {
+      "frame": 2395,
+      "fps": 18.9
+    },
+    {
+      "frame": 2405,
+      "fps": 18.87
+    },
+    {
+      "frame": 2415,
+      "fps": 18.34
+    },
+    {
+      "frame": 2425,
+      "fps": 18.1
+    },
+    {
+      "frame": 2435,
+      "fps": 17.79
+    },
+    {
+      "frame": 2445,
+      "fps": 17.64
+    },
+    {
+      "frame": 2455,
+      "fps": 18.07
+    },
+    {
+      "frame": 2465,
+      "fps": 18.41
+    },
+    {
+      "frame": 2475,
+      "fps": 18.08
+    },
+    {
+      "frame": 2485,
+      "fps": 19.29
+    },
+    {
+      "frame": 2495,
+      "fps": 19.6
+    },
+    {
+      "frame": 2505,
+      "fps": 18.77
+    },
+    {
+      "frame": 2515,
+      "fps": 18.52
+    },
+    {
+      "frame": 2525,
+      "fps": 18.65
+    },
+    {
+      "frame": 2535,
+      "fps": 19.53
+    },
+    {
+      "frame": 2545,
+      "fps": 19.48
+    },
+    {
+      "frame": 2555,
+      "fps": 18.89
+    },
+    {
+      "frame": 2565,
+      "fps": 18.07
+    },
+    {
+      "frame": 2575,
+      "fps": 18.56
+    },
+    {
+      "frame": 2585,
+      "fps": 18.28
+    },
+    {
+      "frame": 2595,
+      "fps": 18.97
+    },
+    {
+      "frame": 2605,
+      "fps": 17.96
+    },
+    {
+      "frame": 2615,
+      "fps": 18.6
+    },
+    {
+      "frame": 2625,
+      "fps": 17.83
+    },
+    {
+      "frame": 2635,
+      "fps": 19.06
+    },
+    {
+      "frame": 2645,
+      "fps": 19.27
+    },
+    {
+      "frame": 2655,
+      "fps": 19.19
+    },
+    {
+      "frame": 2665,
+      "fps": 18.52
+    },
+    {
+      "frame": 2675,
+      "fps": 18.2
+    },
+    {
+      "frame": 2685,
+      "fps": 18.94
+    },
+    {
+      "frame": 2695,
+      "fps": 19.42
+    },
+    {
+      "frame": 2705,
+      "fps": 19.47
+    },
+    {
+      "frame": 2715,
+      "fps": 19.09
+    },
+    {
+      "frame": 2725,
+      "fps": 19.03
+    },
+    {
+      "frame": 2735,
+      "fps": 20.57
+    },
+    {
+      "frame": 2745,
+      "fps": 19.78
+    },
+    {
+      "frame": 2755,
+      "fps": 19.62
+    },
+    {
+      "frame": 2765,
+      "fps": 19.51
+    },
+    {
+      "frame": 2775,
+      "fps": 20.35
+    },
+    {
+      "frame": 2785,
+      "fps": 19.87
+    },
+    {
+      "frame": 2795,
+      "fps": 20.16
+    },
+    {
+      "frame": 2805,
+      "fps": 19.25
+    },
+    {
+      "frame": 2815,
+      "fps": 20.33
+    },
+    {
+      "frame": 2825,
+      "fps": 20.23
+    },
+    {
+      "frame": 2835,
+      "fps": 19.81
+    },
+    {
+      "frame": 2845,
+      "fps": 19.86
+    },
+    {
+      "frame": 2855,
+      "fps": 19.54
+    },
+    {
+      "frame": 2865,
+      "fps": 19.78
+    },
+    {
+      "frame": 2875,
+      "fps": 19.11
+    },
+    {
+      "frame": 2885,
+      "fps": 19.14
+    },
+    {
+      "frame": 2895,
+      "fps": 19.05
+    },
+    {
+      "frame": 2905,
+      "fps": 19.81
+    },
+    {
+      "frame": 2915,
+      "fps": 20.08
+    },
+    {
+      "frame": 2925,
+      "fps": 19.75
+    },
+    {
+      "frame": 2935,
+      "fps": 19.86
+    },
+    {
+      "frame": 2945,
+      "fps": 20.19
+    },
+    {
+      "frame": 2955,
+      "fps": 19.64
+    },
+    {
+      "frame": 2965,
+      "fps": 19.4
+    },
+    {
+      "frame": 2975,
+      "fps": 18.92
+    },
+    {
+      "frame": 2985,
+      "fps": 19.33
+    },
+    {
+      "frame": 2995,
+      "fps": 19.14
+    }
+  ],
+  "top_10_longest_tracks": [
+    {
+      "track_id": 152,
+      "first_frame": 1752,
+      "last_frame": 2170,
+      "lifetime_span": 419,
+      "frames_visible": 306,
+      "visibility_ratio": 0.73,
+      "class_id": 2
+    },
+    {
+      "track_id": 126,
+      "first_frame": 1252,
+      "last_frame": 1593,
+      "lifetime_span": 342,
+      "frames_visible": 234,
+      "visibility_ratio": 0.684,
+      "class_id": 2
+    },
+    {
+      "track_id": 162,
+      "first_frame": 2056,
+      "last_frame": 2329,
+      "lifetime_span": 274,
+      "frames_visible": 257,
+      "visibility_ratio": 0.938,
+      "class_id": 0
+    },
+    {
+      "track_id": 163,
+      "first_frame": 2096,
+      "last_frame": 2343,
+      "lifetime_span": 248,
+      "frames_visible": 238,
+      "visibility_ratio": 0.96,
+      "class_id": 1
+    },
+    {
+      "track_id": 118,
+      "first_frame": 1118,
+      "last_frame": 1297,
+      "lifetime_span": 180,
+      "frames_visible": 159,
+      "visibility_ratio": 0.883,
+      "class_id": 2
+    },
+    {
+      "track_id": 203,
+      "first_frame": 2426,
+      "last_frame": 2586,
+      "lifetime_span": 161,
+      "frames_visible": 145,
+      "visibility_ratio": 0.901,
+      "class_id": 1
+    },
+    {
+      "track_id": 179,
+      "first_frame": 2296,
+      "last_frame": 2453,
+      "lifetime_span": 158,
+      "frames_visible": 121,
+      "visibility_ratio": 0.766,
+      "class_id": 0
+    },
+    {
+      "track_id": 102,
+      "first_frame": 1010,
+      "last_frame": 1158,
+      "lifetime_span": 149,
+      "frames_visible": 149,
+      "visibility_ratio": 1.0,
+      "class_id": 0
+    },
+    {
+      "track_id": 229,
+      "first_frame": 2852,
+      "last_frame": 3000,
+      "lifetime_span": 149,
+      "frames_visible": 95,
+      "visibility_ratio": 0.638,
+      "class_id": 2
+    },
+    {
+      "track_id": 201,
+      "first_frame": 2416,
+      "last_frame": 2563,
+      "lifetime_span": 148,
+      "frames_visible": 103,
+      "visibility_ratio": 0.696,
+      "class_id": 1
+    }
+  ]
+}

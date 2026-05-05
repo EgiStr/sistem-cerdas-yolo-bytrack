@@ -23,14 +23,13 @@ terukur melalui alur otomatis.
     \midrule
     \endfirsthead
 
-    \caption[]{Ringkasan Penelitian Terdahulu (lanjutan)} \\
+    \caption[]{Ringkasan Penelitian Terdahulu} \\
     \toprule
     \textbf{Peneliti \& Judul} & \textbf{Metodologi} & \textbf{Data} & \textbf{Hasil Utama} \\
     \midrule
     \endhead
 
     \midrule
-    \multicolumn{4}{r}{\footnotesize\textit{Lanjut ke halaman berikutnya}} \\
     \endfoot
 
     \bottomrule
@@ -100,8 +99,7 @@ pemrosesan historis dan \textit{real-time} melalui satu alur data
 Arsitektur Kappa adalah pendekatan pemrosesan \textit{Big Data} yang berfokus
 pada aliran data \textit{real-time} \cite{kreps2014iheartlogs}. Pendekatan
 ini menyederhanakan Arsitektur Lambda dengan menghilangkan pemisahan antara
-\textit{batch layer} dan \textit{speed layer}. Menurut
-\cite{kreps2014iheartlogs}, data bersifat temporal dan dapat dipandang sebagai
+\textit{batch layer} dan \textit{speed layer}.  Data bersifat temporal dan dapat dipandang sebagai
 aliran peristiwa (\textit{event stream}). Karena itu, paradigma
 \textit{stream-first} memproses data historis dan data baru melalui jalur yang
 sama. Pada arsitektur ini, repositori log seperti Apache~Kafka berperan
@@ -167,7 +165,7 @@ sehingga analitik \textit{end-to-end} tetap responsif dan konsisten
 Apache Spark adalah \textit{unified analytics engine} untuk pemrosesan data
 terdistribusi berskala besar pada mode \textit{batch} maupun \textit{stream}
 \cite{zaharia2016apachespark}. Untuk kebutuhan \textit{real-time}, Spark
-menyediakan \textit{Spark Structured Streaming} yang memproses data dalam
+menyediakan {Spark Structured Streaming} yang memproses data dalam
 bentuk \textit{incremental micro-batch} dengan semantik deklaratif
 \cite{zaharia2018structured}. Pendekatan ini mendukung konsistensi hasil,
 toleransi kesalahan melalui \textit{checkpointing}, serta
@@ -272,12 +270,12 @@ menggunakan \textit{filter} berukuran $3 \times 3$ dan $1 \times 1$ dengan
 \textit{max pooling} untuk mereduksi dimensi spasial. Lapisan
 \textit{fully connected} menghasilkan prediksi akhir kotak pembatas dan kelas
 objek.
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\textwidth]{gambar/yolo_architure.png}
-\caption{Arsitektur YOLO sebagai \textit{single-stage object detector}\cite{redmon2016you}.}
-\label{fig:yolov1_architecture}
-\end{figure}
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=0.8\textwidth]{gambar/yolo_architure.png}
+% \caption{Arsitektur YOLO sebagai \textit{single-stage object detector}\cite{redmon2016you}.}
+% \label{fig:yolov1_architecture}
+% \end{figure}
 % \subsubsection{Paradigma Prediksi Berbasis Anchor-Free}
 
 % Pendekatan deteksi objek modern menunjukkan pergeseran konseptual dari metode \textit{anchor-based} menuju \textit{anchor-free prediction}.
@@ -338,19 +336,17 @@ identitas lintas waktu. Kebutuhan ini mendorong penggunaan pendekatan
 \cite{zhang2022bytetrack_eccv}, yang menerapkan asosiasi dua tahap untuk
 menjaga kontinuitas identitas objek saat bergerak.
 
-\vspace{1\baselineskip}
-
 ByteTrack mengatasi keterbatasan asosiasi konvensional dengan tetap
 mempertimbangkan deteksi berskor rendah yang kerap muncul akibat
 \textit{occlusion}, perubahan pencahayaan, atau ukuran objek kecil. Asosiasi
-dilakukan secara bertahap: pertama pada deteksi skor tinggi, lalu pada deteksi
+dilakukan secara bertahap, pertama pada deteksi skor tinggi, lalu pada deteksi
 skor rendah untuk memulihkan identitas yang sempat hilang. Strategi ini
 meningkatkan stabilitas pelacakan dan menurunkan risiko kehilangan identitas
 pada lingkungan dinamis \cite{zhang2022bytetrack_eccv}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.65\textwidth]{gambar/bytraking_pipeline.png}
+\includegraphics[width=0.7\textwidth]{gambar/bytraking_pipeline.png}
 \caption{Pipeline ByteTrack \cite{zhang2022bytetrack_eccv}. Arsitektur ini mengintegrasikan tahap deteksi dan asosiasi secara bertingkat untuk mempertahankan identitas objek pada video \textit{real-time}.}
 \label{fig:bytetrack_pipeline}
 \end{figure}
@@ -537,7 +533,7 @@ kemudian digunakan untuk menghitung metrik agregat, terutama AP dan mAP.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{gambar/object-detection-metrics_3.jpg}
+\includegraphics[width=0.9\textwidth]{gambar/object-detection-metrics_3.png}
 \caption{Hubungan antara \textit{Precision}, \textit{Recall}, dan \textit{Intersection over Union} (IoU) pada sistem deteksi objek. Nilai IoU dihitung dari area tumpang tindih antara kotak prediksi dan anotasi \textit{ground truth} sesuai protokol evaluasi deteksi objek \cite{lin2014microsoft}.}
 \label{fig:precision_recall_iou}
 \end{figure}

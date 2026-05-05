@@ -114,15 +114,7 @@ waktu yang ditetapkan, ruang lingkup penelitian dibatasi sebagai berikut:
 
   \item Penelitian tidak melakukan perbandingan eksperimental antara arsitektur streaming dan non-streaming. Fokus berada pada perancangan dan evaluasi sistem analitik end-to-end berbasis peristiwa.
 
-  \item Evaluasi operasional menggunakan sumber komputasi perangkat keras yang tersedia pada satu mesin pengujian. Oleh karena itu, pengujian multi-kamera skala besar tidak dijalankan sebagai operasi produksi penuh, melainkan direpresentasikan melalui skenario simulasi bertahap sesuai kapasitas CPU, memori, dan GPU yang tersedia.
-
-  \item Benchmark dilakukan pada lingkungan uji yang terkendali (konfigurasi perangkat keras, versi dependensi, dan parameter sistem tetap) untuk menjaga keterbandingan antar percobaan. Konsekuensinya, hasil benchmark merepresentasikan performa pada kondisi pengujian tersebut dan tidak langsung menggeneralisasi seluruh variasi lingkungan produksi.
-
-  \item Metrik benchmark dibatasi pada indikator kinerja sistem pemrosesan peristiwa, yaitu \textit{throughput}, \textit{latency}, keberhasilan pengiriman pesan, integritas data (misalnya duplikasi \textit{event\_id}), dan penggunaan sumber daya. Evaluasi tidak mencakup audit keamanan siber menyeluruh, \textit{fault tolerance} lintas pusat data, atau uji ketahanan jaringan antar lokasi.
-
-  \item Skenario multi-kamera pada penelitian ini diposisikan sebagai simulasi beban bertahap untuk menguji kapasitas arsitektur, bukan replikasi penuh kompleksitas operasional lapangan (perbedaan sudut kamera, cuaca ekstrem, kualitas jaringan heterogen, dan dinamika lalu lintas antar lokasi secara serentak).
-
-  \item Validitas evidence benchmark ditujukan untuk membuktikan kelayakan teknis arsitektur dan arah skalabilitas sistem. Ekstrapolasi ke skala produksi yang lebih besar tetap memerlukan kalibrasi ulang parameter, pengujian ulang di lingkungan target, dan verifikasi kapasitas infrastruktur aktual.
+  \item Evaluasi operasional menggunakan sumber komputasi perangkat keras yang tersedia pada satu mesin pengujian. Keterbatasan kapasitas CPU, memori, dan GPU pada lingkungan eksperimen menyebabkan pengujian multi-kamera skala besar belum dapat dijalankan sebagai operasi produksi penuh.
 \end{enumerate}
 
 % Sub bab lain dapat ditambahkan, misalnya:

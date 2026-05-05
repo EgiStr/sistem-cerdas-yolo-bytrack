@@ -10,7 +10,7 @@ import time
 import json
 import numpy as np
 import supervision as sv
-from collections import defaultdict
+from collections import defaultdict, Counter
 from datetime import datetime, timezone
 
 from config.settings import settings
@@ -66,6 +66,7 @@ manual_confidence_acc: dict[int, list] = defaultdict(list)
 CONFIRM_N = settings.violation_confirm_frames
 PATIENCE = settings.violation_patience_frames
 IOA_THRESHOLD = settings.association_iou_threshold
+MIN_CONF = settings.violation_min_confidence
 NO_HELMET_CLS = ViolationDetector.NO_HELMET
 MOTORCYCLE_CLS = ViolationDetector.MOTORBIKE
 
@@ -202,6 +203,10 @@ while True:
             if is_riding:
                 total_no_helmet_on_motorcycle += 1
 
+                # Confidence gate — must match ViolationDetector.check() line 185
+                if float(confidences[nh_idx]) < MIN_CONF:
+                    continue
+
                 # N-frame streak (manual tracking, separate from ViolationDetector)
                 manual_streak[nh_tid] += 1
                 manual_missing[nh_tid] = 0
@@ -308,6 +313,12 @@ top_reid_tracks = sorted(
     key=lambda x: -x["num_gaps"]
 )[:10]
 
+_class_dist = Counter(track_class.values())
+_n_helmet     = _class_dist.get(0, 0)
+_n_no_helmet  = _class_dist.get(1, 0)
+_n_motorcycle = _class_dist.get(2, 0)
+_total_riders = _n_helmet + _n_no_helmet
+
 bytetrack_results = {
     "total_unique_tracks": len(all_track_ids_seen),
     "avg_objects_per_frame": round(float(avg_objects_per_frame), 2),
@@ -319,6 +330,14 @@ bytetrack_results = {
     "max_track_lifetime_frames": int(max_lifetime),
     "tracks_high_continuity_pct": round(tracks_high_continuity / len(all_track_ids_seen) * 100, 1),
     "total_frames_processed": frame_num,
+    "tracks_by_class": {
+        "class_0_driver_helmet": _n_helmet,
+        "class_1_driver_no_helmet": _n_no_helmet,
+        "class_2_motorcycle": _n_motorcycle,
+    },
+    "violation_rate_vs_all_tracks_pct": round(total_after_dedup / len(all_track_ids_seen) * 100, 1),
+    "violation_rate_vs_riders_only_pct": round(total_after_dedup / _total_riders * 100, 1) if _total_riders > 0 else None,
+    "violation_rate_vs_no_helmet_tracks_pct": round(total_after_dedup / _n_no_helmet * 100, 1) if _n_no_helmet > 0 else None,
 }
 
 # --- Subsection 2: IoA + N-Frame Filtering ---
@@ -336,6 +355,7 @@ filtering_results = {
         "confirm_n_frames": CONFIRM_N,
         "patience_frames": PATIENCE,
         "ioa_threshold": IOA_THRESHOLD,
+        "min_confidence": MIN_CONF,
         "no_helmet_class_id": NO_HELMET_CLS,
         "motorcycle_class_id": MOTORCYCLE_CLS,
     },
