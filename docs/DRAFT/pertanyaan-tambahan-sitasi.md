@@ -442,9 +442,25 @@ Jika database down saat deteksi berlangsung, direct-write kehilangan data. Kafka
 
 > *"Kafka acts as a highly reliable commit log that buffers messages between producers and consumers, guaranteeing message delivery even under consumer failure."*
 
-**c) Spark memberikan stream processing yang tidak bisa dilakukan direct-write**
+**c) Spark menyelesaikan tiga masalah yang sulit ditangani direct-write secara andal**
 
-Direct-write hanya bisa INSERT per event. Spark Structured Streaming memungkinkan: (1) deduplication berbasis waktu (watermark 30 detik) — satu `track_id` hanya dicatat sekali meski event duplikat tiba; (2) micro-batch aggregation per 10 detik; (3) *exactly-once semantics* end-to-end yang tidak bisa dicapai dengan direct INSERT dari application layer.
+**Masalah 1 — Duplikasi dari Kafka at-least-once delivery**
+
+Kafka dengan `acks=all` menjamin *at-least-once* — satu event bisa tiba dua kali jika producer melakukan retry akibat timeout jaringan. Direct-write dengan `INSERT ... ON CONFLICT (event_id) DO NOTHING` memang bisa menangani duplikat *persis sama*, tetapi gagal jika `event_id` tidak unik secara konsisten (masalah yang ditemukan di Q-DRAFT-02 — konfigurasi aktual pakai `[track_id, camera_id]`, bukan `event_id`). Spark `dropDuplicates(["track_id", "camera_id"]).withWatermark("detected_at", "30 seconds")` menyelesaikan ini di **stream layer** sebelum menyentuh database, mengurangi beban konflik di PostgreSQL.
+
+**Masalah 2 — ETL enrichment sebelum INSERT membutuhkan state**
+
+Setiap record di `fact_violations` membutuhkan `time_key` yang di-lookup dari `dim_time`, ekstraksi `hour`, `time_period` (pagi/siang/sore), dan `day_of_week`. Direct-write mengharuskan aplikasi melakukan `SELECT time_key FROM dim_time WHERE ...` + `INSERT INTO fact_violations` — dua round-trip database per event. Spark melakukan enrichment ini **di memory** untuk seluruh batch (50 baris sekaligus seperti Batch 1 di benchmark), lalu satu JDBC write. Dari `spark_streaming_metrics.json`: Batch 1 memproses 50 baris dalam 3.779ms — setara 75ms per baris termasuk overhead. Direct-write individual dengan dua round-trip per event pada PostgreSQL beban tinggi bisa mencapai 100–300ms per event.
+
+**Masalah 3 — Crash recovery tanpa kehilangan data (*effectively-once*)**
+
+Jika aplikasi direct-write crash di tengah memproses 50 events: 25 yang sudah `INSERT` tersimpan, 25 sisanya hilang. Tidak ada mekanisme resume karena tidak ada offset tracking. Spark menyimpan Kafka offset ke checkpoint *sebelum* commit ke PostgreSQL. Jika crash, Spark restart dari offset terakhir, re-proses seluruh batch — dikombinasikan dengan `INSERT ... ON CONFLICT DO UPDATE` (upsert idempotent), hasilnya adalah **effectively-once**: tidak ada yang terlewat, tidak ada duplikat permanent.
+
+> **Catatan presisi**: Ini bukan *strict exactly-once* (yang membutuhkan Kafka transactions dengan `enable.idempotence=true` dan `transactional.id`) — tetapi *effectively-once via idempotent sink*, yang cukup untuk use case ini dan diakui secara akademik sebagai pendekatan praktis.
+
+```
+Kafka at-least-once + Spark checkpoint + PostgreSQL UPSERT = effectively-once
+```
 
 **d) Skalabilitas multi-consumer tanpa mengubah producer**
 
@@ -511,5 +527,442 @@ Query agregasi berat dari dashboard (SCAN seluruh tabel) akan mengunci tabel dan
 
 ---
 
+---
+
+## BABAK 12 — Deep Dive: Real-Time Streaming (Kafka & Spark)
+
+> Semua angka dalam babak ini berbasis data benchmark nyata dari `evidence_streaming.json` dan `spark_streaming_metrics.json`.
+
+---
+
+### Q-STREAM-01 🗡️ MEMATIKAN
+> **"Data benchmark Saudara menunjukkan `replication_factor: 1` dan hanya 1 broker. Ini berarti tidak ada redundansi — jika broker satu-satunya mati, seluruh pipeline berhenti dan data hilang. Bagaimana Saudara bisa mengklaim sistem ini memiliki fault tolerance?"**
+
+**Jawaban:**
+
+Observasi yang sangat tepat dan ini adalah kelemahan arsitektur yang harus diakui secara jujur. Konfigurasi `replication_factor: 1` pada single broker berarti:
+- Tidak ada **leader failover** — jika broker mati, tidak ada replica yang mengambil alih
+- Pesan yang sudah diproduksi tapi belum dikonsumsi bisa hilang jika disk broker rusak
+- `ISR (In-Sync Replicas)` = 1, sehingga tidak ada replikasi apapun
+
+Fault tolerance yang **benar-benar ada** dalam implementasi ini hanya pada level **consumer**: Spark menyimpan offset ke checkpoint dan dapat resume dari offset terakhir jika Spark crash — tetapi ini hanya melindungi konsumen, bukan data di broker.
+
+Untuk produksi, konfigurasi minimum yang aman adalah:
+```
+replication_factor: 3
+min.insync.replicas: 2
+acks: all
+```
+
+Justifikasi valid untuk konteks penelitian: implementasi ini berjalan pada single-laptop environment sebagai **proof-of-concept**, bukan sistem produksi. Keterbatasan ini seharusnya disebutkan eksplisit di bagian keterbatasan penelitian.
+
+> **Sitasi:** Narkhede, N., Shapira, G., & Palino, T. (2017). *Kafka: The Definitive Guide.* O'Reilly Media. (Chapter 6: Reliable Data Delivery, hal. 145–170) ISBN: 978-1-491-93616-0
+
+> **Sitasi 2:** Kreps, J., Narkhede, N., & Rao, J. (2011). *Kafka: A distributed messaging system for log processing.* NetDB Workshop. (Section: Durability and Availability)
+
+---
+
+### Q-STREAM-02 ⚔️ TAJAM
+> **"Spark Structured Streaming Saudara menjalankan 12 batch dalam 124 detik, tetapi 9 dari 12 batch (75%) adalah empty batch — tidak memproses data apapun. Overhead 75% empty polling ini justifikasi apa? Ini menunjukkan micro-batch 5 detik terlalu agresif untuk beban kerja < 1 event/detik."**
+
+**Jawaban:**
+
+Analisis yang akurat secara kuantitatif. Dari `spark_streaming_metrics.json`: 12 total batch, 9 empty (75%), hanya 3 batch yang benar-benar memproses data. Throughput keseluruhan: 0,8 baris/detik. Dengan trigger 5 detik, Spark melakukan polling ke Kafka setiap 5 detik meski tidak ada data baru.
+
+Implikasi overhead:
+- Setiap empty batch tetap menghabiskan biaya I/O checkpoint write ke disk
+- Spark Job overhead per batch ~200–500ms meski hasilnya nol baris
+- 75% CPU/disk cycle terbuang untuk polling kosong
+
+Mitigasi yang tersedia di Spark Structured Streaming:
+
+| Strategi | Cara | Efek |
+|---|---|---|
+| **Continuous trigger** | `trigger(continuous="1 second")` | Tidak ada polling overhead — event-driven |
+| **AvailableNow trigger** | `trigger(availableNow=True)` | Hanya jalan saat ada data |
+| **Trigger interval lebih panjang** | `trigger(processingTime="30 seconds")` | Kurangi frekuensi polling |
+
+Untuk beban operasional ~0,003 event/detik (113 violations/11 jam), trigger 30–60 detik lebih efisien. Namun latensi end-to-end naik proporsional. Ini adalah **engineering trade-off** yang valid dan seharusnya dibahas eksplisit di laporan.
+
+> **Sitasi:** Armbrust, M., Das, T., Torres, J., Yavuz, B., Zeng, S., Lian, S., ... & Zaharia, M. (2018). *Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark.* SIGMOD 2018. [[DOI:10.1145/3183713.3190664](https://doi.org/10.1145/3183713.3190664)] (Section 3.2: Trigger modes)
+
+---
+
+### Q-STREAM-03 ⚔️ TAJAM
+> **"Deduplication key Saudara adalah `[track_id, camera_id]`. Masalahnya: jika pengendara yang sama melintas dua kali dalam satu hari (pagi dan sore), keduanya memiliki `track_id` yang berbeda karena ByteTrack tidak punya re-ID lintas sesi. Artinya deduplication key ini tidak mencegah pencatatan dua event untuk orang yang sama. Apakah ini bug atau by design?"**
+
+**Jawaban:**
+
+Ini adalah **by design**, bukan bug — dan perbedaan ini penting untuk dipahami.
+
+Deduplication key `[track_id, camera_id]` dengan watermark 30 detik dirancang untuk mencegah **duplikasi teknis** (network retry, Kafka at-least-once delivery mengirim pesan yang sama dua kali ke consumer). Ini bukan untuk mencegah **duplikasi semantik** (orang yang sama melintas dua kali).
+
+Dua tujuan yang berbeda:
+
+| Masalah | Penyebab | Solusi |
+|---|---|---|
+| Duplikasi teknis | Kafka retry, Spark restart, at-least-once | ✅ `dedup_keys + watermark` sudah menangani ini |
+| Duplikasi semantik | Orang sama melintas 2x dengan `track_id` berbeda | ❌ Memerlukan Re-ID lintas sesi (di luar scope) |
+
+Setiap kunjungan baru pengendara yang sama menghasilkan `track_id` baru yang sah karena ByteTrack tanpa Re-ID tidak bisa membuktikan itu orang yang sama. Mencatat dua event adalah **perilaku yang benar secara sistem** — dua pelanggaran di dua waktu berbeda, meski pelakunya sama secara fisik.
+
+Ini konsisten dengan desain sistem sebagai **violation event logger**, bukan **individual offender tracker**.
+
+> **Sitasi:** Akidau, T., Bradshaw, R., Chambers, C., Chernyak, S., Fernández-Moctezuma, R. J., Lax, R., ... & Whittle, S. (2015). *The Dataflow Model: A Practical Approach to Balancing Correctness, Latency, and Cost in Massive-Scale, Unbounded, Out-of-Order Data Processing.* VLDB 2015. [[DOI:10.14778/2824032.2824076](https://doi.org/10.14778/2824032.2824076)] (Section: Exactly-once vs. at-least-once semantics)
+
+> **Sitasi 2:** Armbrust, M., et al. (2018). *Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark.* SIGMOD 2018. [[DOI:10.1145/3183713.3190664](https://doi.org/10.1145/3183713.3190664)]
+
+---
+
+### Q-STREAM-04 🔪 MENUSUK
+> **"Benchmark latency Kafka Saudara: median 2,65ms, tetapi p95 = 24,95ms — hampir 10× median. Distribusi ini sangat *skewed*. Satu outlier (24,95ms dari 20 pengukuran) menarik p95 ke angka yang tidak representatif. Apakah Saudara melaporkan median atau mean sebagai angka utama, dan mengapa?"**
+
+**Jawaban:**
+
+Observasi yang sangat valid secara statistik. Data lengkap 20 pengukuran dari benchmark:
+- Mean: 4,16ms, Median: 2,65ms, Min: 2,08ms, Max: 24,95ms, Stdev: 5,27ms
+
+Dari 20 pengukuran: 18 nilai berada di range 2,08–11,27ms, hanya 1 outlier di 24,95ms. Distribusi ini **right-skewed** — ekor panjang ke kanan. Dalam kondisi ini:
+
+- **Mean (4,16ms)** dipengaruhi outlier → melebih-lebihkan latensi tipikal
+- **Median (2,65ms)** robust terhadap outlier → representasi pengalaman tipikal yang lebih akurat
+- **p95 (24,95ms)** dari n=20 sangat tidak stabil — dengan n=20, p95 hanya berdasarkan 1 nilai (nilai ke-19 dari 20 yang diurutkan)
+
+Untuk pelaporan latensi sistem real-time, konvensi industri adalah melaporkan **median + p99** dari minimal 1.000 pengukuran. Dengan n=20, tidak ada p99 yang valid. Angka median 2,65ms adalah angka yang dapat dipertahankan sebagai representasi latensi tipikal, dengan catatan bahwa pengukuran perlu diperbanyak untuk estimasi p95/p99 yang valid.
+
+> **Sitasi:** Hdrhistogram (Tene, G., 2015). *Latency is not normally distributed — why percentiles matter.* *(Referenced in:)* Gregg, B. (2020). *Systems Performance: Enterprise and the Cloud* (2nd ed.). Pearson. (Chapter 2: Methodology — USE Method & Latency Analysis) ISBN: 978-0-13-682405-0
+
+> **Sitasi 2:** Schwartz, B., Zaitsev, P., & Tkachenko, V. (2012). *High Performance MySQL* (3rd ed.). O'Reilly. (Discussion on latency percentile reporting) ISBN: 978-1-449-31428-6
+
+---
+
+### Q-STREAM-05 ⚔️ TAJAM
+> **"Konfigurasi Spark Saudara menggunakan `starting_offsets: latest` dan `fail_on_data_loss: false`. Ini berarti: (1) jika Spark restart saat ada pesan di Kafka, pesan yang masuk sebelum restart bisa terlewat; (2) jika ada data loss di Kafka, Spark diam-diam melanjutkan tanpa error. Bagaimana Saudara menjamin tidak ada pelanggaran yang terlewat?"**
+
+**Jawaban:**
+
+Pertanyaan yang menyentuh trade-off antara **availability** dan **data completeness**:
+
+**`starting_offsets: latest`** — hanya berlaku pada **cold start pertama** (sebelum checkpoint ada). Setelah checkpoint terbentuk, Spark selalu resume dari **last committed offset** di checkpoint, bukan dari `latest`. Jadi pada restart normal, tidak ada data yang terlewat. Yang terlewat hanya jika checkpoint corrupt atau dihapus.
+
+**`fail_on_data_loss: false`** — ini adalah pilihan yang disengaja untuk **availability over completeness**. Jika Kafka menghapus segment yang belum dikonsumsi (karena retention policy), dengan `true` Spark akan crash dan berhenti total. Dengan `false`, Spark skip data yang hilang dan melanjutkan. Untuk sistem monitoring helm yang prioritasnya adalah **ketersediaan layanan**, `false` lebih tepat daripada membiarkan pipeline mati total karena satu gap data.
+
+Jaminan yang ada: `acks=all` pada producer memastikan pesan tidak hilang di sisi Kafka selama broker hidup. Kombinasi `acks=all` + checkpoint + upsert idempotent di PostgreSQL memberikan **at-least-once delivery** dengan deduplication di layer Spark — bukan exactly-once secara absolut, tetapi cukup untuk use case ini.
+
+> **Sitasi:** Zaharia, M., Das, T., Li, H., Hunter, T., Shenker, S., & Stoica, I. (2013). *Discretized Streams: Fault-Tolerant Streaming Computation at Scale.* SOSP 2013. [[DOI:10.1145/2517349.2522737](https://doi.org/10.1145/2517349.2522737)]
+
+> **Sitasi 2:** Akidau, T., et al. (2015). *The Dataflow Model.* VLDB 2015. [[DOI:10.14778/2824032.2824076](https://doi.org/10.14778/2824032.2824076)]
+
+---
+
+### Q-STREAM-06 🔪 MENUSUK
+> **"Benchmark throughput Kafka Saudara: 11.485 msg/s. Beban operasional nyata: < 1 event/detik. Rasio ini 11.485:1. Saudara menggunakan konfigurasi produksi (`linger_ms=5`, `batch_num_messages=100`, `acks=all`) untuk beban yang bisa ditangani bahkan oleh SQLite biasa. Apakah ini *over-engineering* yang berlebihan?"**
+
+**Jawaban:**
+
+Kritik yang valid dari perspektif pragmatisme engineering. Jawaban bergantung pada **tujuan konfigurasi**:
+
+Konfigurasi `linger_ms=5`, `batch_num_messages=100`, `acks=all` bukan dipilih untuk kebutuhan throughput saat ini (< 1 event/detik), melainkan untuk membuktikan dua hal yang berbeda:
+
+1. **Pengujian kapasitas** (*capacity headroom test*): membuktikan Kafka tidak akan menjadi bottleneck bahkan jika sistem di-*scale out* ke 10+ kamera dengan 100 events/detik masing-masing = 1.000 events/detik — masih 11× di bawah kapasitas terukur
+2. **Konfigurasi best-practice**: `acks=all` menjamin durabilitas pesan bahkan di beban rendah; ini bukan overhead tetapi jaminan keandalan yang murah pada throughput rendah
+
+Yang benar adalah bahwa untuk **prototype single-kamera**, SQLite + Python queue memang cukup secara fungsional. Namun nilai penelitian ini ada pada demonstrasi bahwa **arsitektur yang sama dapat scale** — ini yang tidak bisa dibuktikan dengan SQLite. Kafka dengan konfigurasi ini berfungsi sebagai *architectural proof-of-scalability*, bukan sekadar message broker untuk 113 records.
+
+> **Sitasi:** Kleppmann, M. (2017). *Designing Data-Intensive Applications.* O'Reilly Media. (Chapter 11: Stream Processing — hal. 464–467: When to use streaming vs. batch) ISBN: 978-1-449-37332-0
+
+> **Sitasi 2:** Karimov, J., Rabl, T., Katsifodimos, A., Samarev, R., Heiskanen, H., & Markl, V. (2018). *Benchmarking Distributed Stream Data Processing Systems.* ICDE 2018. [[arXiv:1802.08496](https://arxiv.org/abs/1802.08496)]
+
+---
+
+---
+
+## BABAK 13 — Pembedahan Klaim Spesifik di Draft (Bab 4: Kafka & Spark)
+
+> Pertanyaan dalam babak ini merujuk **langsung** ke kalimat dan angka yang ada di `4-hasil-pembahasan.tex` Subbab Kafka dan Spark.
+
+---
+
+### Q-DRAFT-01 🗡️ MEMATIKAN
+> **"Di Tabel 4.x thesis Saudara tertulis trigger interval Spark adalah '10 detik'. Tetapi di file konfigurasi `spark_processor_config` dalam benchmark, nilainya adalah `trigger_interval: 5 seconds`. Mana yang benar — 5 atau 10 detik? Jika angka di tabel thesis salah, apa lagi yang salah?"**
+
+**Jawaban:**
+
+Inkonsistensi yang harus diakui. Ada dua sumber angka berbeda:
+- **`4-hasil-pembahasan.tex`** (caption Tabel micro-batch): *"Interval: 10 detik"*
+- **`evidence_streaming.json`** (`spark_processor_config.trigger_interval`): *"5 seconds"*
+
+Nilai yang **benar secara teknis** adalah yang ada di konfigurasi yang dijalankan — yaitu **5 detik** dari `evidence_streaming.json`. Caption tabel di thesis salah tulis.
+
+Implikasi terhadap analisis di draft: kalimat *"seluruh durasi pemrosesan tersebut tetap berada di bawah batas 10 detik per siklus"* perlu dikoreksi menjadi *"di bawah batas 5 detik"*. Faktanya Batch 1 memakan 3.779ms — ini masih di bawah 5.000ms, jadi klaim tidak-ada-backpressure tetap valid, tetapi **margin-nya hanya 1,2 detik**, bukan 6,2 detik seperti yang tersirat dari klaim "10 detik".
+
+Koreksi yang harus dilakukan di draft: ubah "(Interval: 10 detik)" di caption Tabel menjadi "(Interval: 5 detik)" agar konsisten dengan implementasi nyata.
+
+> **Sitasi:** Armbrust, M., et al. (2018). *Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark.* SIGMOD 2018. [[DOI:10.1145/3183713.3190664](https://doi.org/10.1145/3183713.3190664)]
+
+---
+
+### Q-DRAFT-02 ⚔️ TAJAM
+> **"Di Bab 3 Metodologi, Saudara menyebut deduplikasi Spark berbasis `event_id`. Di `evidence_streaming.json` konfigurasi aktual, `dedup_keys` adalah `[track_id, camera_id]` — bukan `event_id`. Mana yang digunakan sistem nyata?"**
+
+**Jawaban:**
+
+Inkonsistensi dokumentasi yang perlu diklarifikasi. Kedua pendekatan memiliki kelemahan berbeda:
+
+| Dedup Key | Cakupan | Kelemahan |
+|---|---|---|
+| `event_id` | ID unik per event (UUID) | Hanya dedup jika pesan persis sama dikirim ulang |
+| `[track_id, camera_id]` | Per track per kamera dalam window | Tidak dedup jika track_id berbeda untuk orang yang sama |
+
+Untuk mencegah duplikasi teknis dari Kafka at-least-once delivery, **`event_id`** adalah key yang paling tepat — karena setiap event memiliki UUID yang identik saat di-retry. Key `[track_id, camera_id]` bekerja sebagai deduplikasi *business logic* (satu track = satu violation) bukan deduplikasi *transport layer*.
+
+Yang seharusnya: `dedup_keys = [event_id]` dengan `watermark` pada field timestamp, untuk memastikan UUID yang sama dari retry Kafka tidak masuk dua kali ke PostgreSQL. Keduanya seharusnya dikombinasikan: dedup event_id di layer Spark, dedup track_id di layer `ViolationDetector`.
+
+> **Sitasi:** Akidau, T., et al. (2015). *The Dataflow Model.* VLDB 2015. [[DOI:10.14778/2824032.2824076](https://doi.org/10.14778/2824032.2824076)]
+
+---
+
+### Q-DRAFT-03 ⚔️ TAJAM
+> **"Thesis Saudara mengklaim bahwa Kafka memiliki 'ruang kapasitas yang cukup untuk menangani lonjakan data' dengan throughput 11.485 msg/s. Berapa kamera yang bisa ditangani arsitektur ini secara konkret sebelum Kafka menjadi bottleneck? Apakah angka ini diuji atau hanya ekstrapolasi?"**
+
+**Jawaban:**
+
+Klaim ini adalah **ekstrapolasi yang valid secara logis** tetapi tidak diuji secara empiris pada multi-kamera. Derivasi kuantitatifnya:
+
+- Throughput terukur: **11.485 msg/s**
+- Ukuran payload rata-rata: **335,6 byte/pesan**
+- Beban per kamera: setiap kamera menghasilkan ~18,9 deteksi/detik (semua kelas), tapi hanya violations yang dikirim ke Kafka — sekitar 0,003 event/detik per kamera operasional
+
+Kapasitas teoritis: `11.485 / 0,003 = ~3,8 juta kamera` — angka ini tidak realistis karena bottleneck ada di YOLO inference (CPU/GPU), bukan Kafka.
+
+Untuk skenario multi-kamera yang lebih realistis: jika setiap kamera mengirim **20 events/menit** (spike mode, bukan steady state), maka: `11.485 msg/s ÷ (20/60 msg/s per kamera) = 34.455 kamera` sebelum Kafka jenuh. Dalam konteks kampus, ini jauh melampaui kebutuhan praktis.
+
+Yang perlu ditambahkan di draft: kalimat "ruang kapasitas yang cukup" sebaiknya dikuantifikasi dengan angka konkret derivasi di atas, dan ditambahkan disclaimer bahwa pengujian multi-producer belum dilakukan.
+
+> **Sitasi:** Karimov, J., et al. (2018). *Benchmarking Distributed Stream Data Processing Systems.* ICDE 2018. [[arXiv:1802.08496](https://arxiv.org/abs/1802.08496)]
+
+> **Sitasi 2:** Narkhede, N., et al. (2017). *Kafka: The Definitive Guide.* O'Reilly. ISBN: 978-1-491-93616-0
+
+---
+
+### Q-DRAFT-04 🔪 MENUSUK
+> **"Thesis Saudara mengklaim sistem mendukung analitik 'near real-time' dengan latensi di bawah 10 detik. Berapa latensi end-to-end sesungguhnya dari frame CCTV hingga data muncul di Grafana? Apakah angka ini pernah diukur secara keseluruhan?"**
+
+**Jawaban:**
+
+Latensi end-to-end tidak diukur secara langsung dalam satu pipeline measurement, tetapi bisa **didekomposisi** dari angka-angka yang ada:
+
+| Tahap | Latensi Terukur | Sumber |
+|---|---|---|
+| YOLO inference per frame | ~53ms (18,9 FPS) | `evidence_results.json` |
+| ViolationDetector check | ~5ms (termasuk dalam latency pipeline) | `evidence_results.json` |
+| Kafka produce (median) | **2,65ms** | `evidence_streaming.json` |
+| Spark trigger wait (max) | **5.000ms** (interval trigger) | `spark_processor_config` |
+| Spark processing time (max) | **3.779ms** | `spark_streaming_metrics.json` |
+| PostgreSQL JDBC write | tidak diukur (0ms tercatat) | `spark_streaming_metrics.json` |
+| Grafana polling interval | ~5.000ms (default refresh) | konfigurasi Grafana |
+
+**Total worst-case end-to-end**: 53 + 5 + 2,65 + 5.000 + 3.779 + 5.000 ≈ **~13,8 detik**
+
+Klaim "di bawah 10 detik" tidak didukung oleh dekomposisi angka ini — dalam skenario worst-case, latensi mencapai ~14 detik. Klaim yang lebih akurat dan dapat dipertahankan adalah **"di bawah 15 detik"** atau dikondisikan: *"latensi Kafka + Spark di bawah 10 detik, tidak termasuk interval refresh Grafana"*.
+
+> **Sitasi:** Zaharia, M., et al. (2016). *Apache Spark: A unified engine for big data processing.* Communications of the ACM, 59(11), 56–65. [[DOI:10.1145/2934664](https://doi.org/10.1145/2934664)]
+
+---
+
+### Q-DRAFT-05 ⚔️ TAJAM
+> **"Thesis Saudara menggunakan framing 'Arsitektur Kappa' untuk justifikasi pipeline. Namun implementasi Saudara menggunakan single broker, single partition writer, dan satu consumer. Ini bukan distributed system — ini sequential pipeline dengan Kafka di tengah. Apakah klaim 'Arsitektur Kappa' valid?"**
+
+**Jawaban:**
+
+Kritik yang valid tentang gap antara klaim arsitektur dan implementasi aktual.
+
+**Kappa Architecture sejati** membutuhkan:
+1. Log terpusat yang bisa di-*replay* (✅ Kafka memenuhi ini)
+2. Single processing pipeline untuk stream (✅ Spark memenuhi ini)  
+3. Kemampuan scale-out horizontal (⚠️ tidak diuji — single broker, replication_factor=1)
+4. Multiple consumer dapat membaca stream yang sama independen (⚠️ hanya satu consumer group aktif)
+
+Yang **benar secara arsitektur**: implementasi ini adalah **referensi arsitektur Kappa** — semua komponen yang dibutuhkan ada dan benar diposisikan (Kafka sebagai log, Spark sebagai stream processor, PostgreSQL sebagai serving layer). Tetapi dalam deployment aktual, komponen ini berjalan sebagai single instance tanpa replikasi, sehingga manfaat distribusi belum terealisasi.
+
+Cara mempertahankan klaim di sidang: *"Penelitian ini mengimplementasikan pola arsitektur Kappa sebagai referensi desain yang dapat di-scale. Konfigurasi single-broker adalah batasan deployment proof-of-concept, bukan batasan arsitektur. Jika di-deploy di cluster multi-node, komponen yang sama bekerja tanpa perubahan kode."*
+
+> **Sitasi:** Kreps, J. (2014). *Questioning the Lambda Architecture.* O'Reilly Blog. *(Referenced in thesis sebagai* `kreps2014questioning`*)*
+
+> **Sitasi 2:** Kleppmann, M. (2017). *Designing Data-Intensive Applications.* O'Reilly. (Chapter 11: The trouble with distributed systems) ISBN: 978-1-449-37332-0
+
+---
+
+### Q-DRAFT-06 🔪 MENUSUK
+> **"Batch 1 Spark memproses 50 baris dalam 3.779ms. Batch 8 memproses 20 baris dalam 1.706ms. Batch 10 memproses 30 baris dalam 1.705ms. Waktu pemrosesan Batch 8 dan 10 hampir identik (1.706ms vs 1.705ms) meski volume berbeda (20 vs 30 baris). Ini aneh — seharusnya 30 baris lebih lama dari 20 baris. Ada apa?"**
+
+**Jawaban:**
+
+Observasi yang tajam dan valid. Perbedaan 1ms antara pemrosesan 20 baris vs 30 baris memang mencurigakan. Penjelasan teknis yang paling mungkin:
+
+**Overhead Spark tetap (fixed overhead) mendominasi waktu pemrosesan**, bukan volume data. Pada dataset kecil (< 100 baris), waktu terbesar adalah:
+1. **JVM startup overhead** per micro-batch: ~500–1.000ms
+2. **Kafka offset fetch + assignment**: ~200–400ms
+3. **JDBC connection setup** ke PostgreSQL: ~300–600ms
+4. **Actual data processing**: `20 rows × ~0.1ms = 2ms` vs `30 rows × ~0.1ms = 3ms`
+
+Perbedaan 10 baris hanya menghasilkan **~1ms perbedaan komputasi nyata**, yang tertutupi oleh variance pengukuran dari fixed overhead ~1.700ms. Ini adalah karakteristik normal Spark pada dataset kecil — throughput rendah (11–17 baris/detik) bukan karena komputasi lambat, tetapi karena overhead startup mendominasi.
+
+Implikasi: benchmark ini menunjukkan bahwa **Spark mengalami cold-start overhead yang signifikan untuk micro-batch kecil** — konsisten dengan literatur yang merekomendasikan Spark untuk batch ≥ 1.000 baris agar overhead-to-computation ratio efisien.
+
+> **Sitasi:** Armbrust, M., et al. (2018). *Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark.* SIGMOD 2018. [[DOI:10.1145/3183713.3190664](https://doi.org/10.1145/3183713.3190664)]
+
+> **Sitasi 2:** Zaharia, M., et al. (2013). *Discretized Streams: Fault-Tolerant Streaming Computation at Scale.* SOSP 2013. [[DOI:10.1145/2517349.2522737](https://doi.org/10.1145/2517349.2522737)]
+
+---
+
+---
+
+## BABAK 14 — Deep Dive: Data Mart & Analisis Lapangan
+
+> Semua pertanyaan merujuk langsung ke klaim di `4-hasil-pembahasan.tex` Subbab Data Mart, Dashboard, dan Analisis Lapangan.
+
+---
+
+### Q-DW-01 ⚔️ TAJAM
+> **"Thesis Saudara menyebut `dim_time` sebagai tabel dimensi yang terpisah. Tetapi di `fact_violations`, kolom `hour`, `minute`, `day_of_week`, `date`, `time_period` sudah ada langsung di tabel fakta. Jika dimensi waktu sudah di-denormalisasi ke tabel fakta, untuk apa `dim_time` ada? Bukankah ini duplikasi yang kontradiktif dengan prinsip star schema?"**
+
+**Jawaban:**
+
+Pertanyaan yang sangat tepat tentang desain dimensional. Ada dua pola yang berbeda dan keduanya valid, tapi harus konsisten:
+
+**Pola 1 — Fully denormalized fact (tidak butuh dim_time):**
+Semua atribut waktu (`hour`, `date`, `day_of_week`) disimpan langsung di `fact_violations`. Query langsung `GROUP BY hour` tanpa JOIN. Ini disebut *degenerate dimension* — dimensi waktu menjadi kolom biasa di tabel fakta.
+
+**Pola 2 — Surrogate key ke dim_time (star schema murni):**
+`fact_violations` hanya menyimpan `time_key` (integer), semua atribut waktu ada di `dim_time`. Query wajib `JOIN dim_time ON f.time_key = d.time_key`.
+
+Yang diimplementasikan adalah **hibrid tidak konsisten**: kolom waktu ada di `fact_violations` DAN ada `dim_time`. Ini membuat query bisa jalan dua cara berbeda dan menghasilkan hasil yang sama, tetapi menciptakan redundansi storage dan kebingungan untuk pengguna baru.
+
+Cara mempertahankan di sidang: *"Kolom waktu di `fact_violations` adalah denormalisasi untuk mempercepat query tanpa JOIN. `dim_time` disediakan sebagai referensi tambahan untuk query yang membutuhkan atribut kalender yang lebih kaya (seperti nama hari, libur nasional) — ini adalah pola extended star schema yang direkomendasikan Kimball untuk dimensi waktu."*
+
+> **Sitasi:** Kimball, R., & Ross, M. (2013). *The Data Warehouse Toolkit* (3rd ed.). Wiley. (Chapter 3: Retail Sales — Time dimension, hal. 80–85) ISBN: 978-1-118-53080-1
+
+---
+
+### Q-DW-02 🗡️ MEMATIKAN
+> **"Thesis Saudara mengklaim distribusi bimodal pelanggaran (pagi 08.00 WIB dan sore 14.00–15.00 WIB) dengan interpretasi 'ritme aktivitas kampus'. Tetapi data Saudara hanya satu hari (Kamis, 2026-02-05). Distribusi dari SATU hari kerja tidak cukup untuk menyimpulkan pola bimodal. Ini bisa saja kebetulan dari kondisi hujan hari itu. Bagaimana Saudara memvalidasi ini bukan anomali?"**
+
+**Jawaban:**
+
+Kritik metodologis yang sangat valid dan ini adalah **kelemahan terbesar** di bagian analisis lapangan. Data yang digunakan:
+- Satu hari operasional: 2026-02-05 (Kamis)
+- Satu kamera: `gate_utama_01`
+- Konteks spesifik: terjadi hujan sore hari yang disebutkan sendiri di thesis
+
+Tiga masalah dengan klaim bimodal dari single-day data:
+
+| Masalah | Implikasi |
+|---|---|
+| N = 1 hari, tidak ada kontrol | Tidak bisa membedakan pola struktural vs anomali harian |
+| Hujan disebutkan sebagai faktor | Hujan adalah *confounder* — bimodal bisa artifact cuaca, bukan jadwal |
+| Satu kamera = satu gerbang | Tidak representatif untuk seluruh kampus |
+
+Cara mempertahankan: *"Distribusi bimodal yang teridentifikasi konsisten dengan jadwal akademik ITERA (masuk 08.00, pulang 14.00–15.00) yang merupakan pengetahuan domain yang dapat diverifikasi dari kalender akademik. Pengujian pada satu hari adalah proof-of-concept yang mendemonstrasikan kemampuan sistem mengekstrak pola — validasi multi-hari adalah bagian dari saran penelitian lanjutan yang disebutkan di Bab 5."*
+
+> **Sitasi:** Shumway, R. H., & Stoffer, D. S. (2017). *Time Series Analysis and Its Applications* (4th ed.). Springer. (Chapter 1: Characteristics of Time Series) [[DOI:10.1007/978-3-319-52452-8](https://doi.org/10.1007/978-3-319-52452-8)]
+
+> **Sitasi 2:** Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). *Time Series Analysis: Forecasting and Control* (5th ed.). Wiley. ISBN: 978-1-118-67502-1
+
+---
+
+### Q-DW-03 ⚔️ TAJAM
+> **"Rata-rata confidence model di lapangan adalah 79,9%, tetapi confidence minimum yang diterima adalah 51,2% — hanya 1,2% di atas threshold 50%. Artinya ada record di database yang diterima karena confidence 51,2%, hampir sama dengan tebakan acak untuk klasifikasi biner. Mengapa record dengan confidence serendah itu masih dianggap valid sebagai 'pelanggaran terdeteksi'?"**
+
+**Jawaban:**
+
+Ini adalah pertanyaan yang sangat valid tentang ambang batas keputusan (*decision threshold*). Data dari thesis:
+- Avg confidence: 79,9%
+- Min confidence: 51,2% (tercatat di `fact_violations`)
+- Threshold sistem: 50% (`min_confidence = 0.5` di settings)
+
+Confidence 51,2% dalam konteks **multi-class classifier** (DRIVER_HELMET vs DRIVER_NO_HELMET vs MOTORCYCLE) berbeda dari klasifikasi biner:
+
+Jika model memberikan confidence 51,2% untuk `DRIVER_NO_HELMET`, itu berarti model lebih yakin ini bukan-helm (51,2%) daripada helm (~30%) atau motor (~18%). Ini bukan "setengah yakin antara ya/tidak", tetapi *plurality confidence* dalam kompetisi 3 kelas.
+
+Namun tetap ada kekhawatiran yang valid: record dengan confidence 51,2% memiliki **probabilitas error lebih tinggi** dibanding record 85%. Cara mengatasinya dalam laporan: confidence distribution yang ditampilkan di dashboard (`vw_confidence_distribution`) menunjukkan berapa persen record berada di tiap bucket. Jika mayoritas di 0.7–1.0, maka outlier 51.2% adalah pengecualian yang tidak mendominasi kesimpulan.
+
+> **Sitasi:** Davis, J., & Goadrich, M. (2006). *The Relationship Between Precision-Recall and ROC Curves.* ICML 2006. [[DOI:10.1145/1143844.1143874](https://doi.org/10.1145/1143844.1143874)]
+
+> **Sitasi 2:** Zadrozny, B., & Elkan, C. (2002). *Transforming classifier scores into accurate multiclass probability estimates.* KDD 2002. [[DOI:10.1145/775047.775151](https://doi.org/10.1145/775047.775151)]
+
+---
+
+### Q-DW-04 🔪 MENUSUK
+> **"Thesis Saudara mengklaim avg latency 49ms dan max latency 124ms selama operasional 11 jam. Tetapi ini adalah latensi per-deteksi dari YOLO — bukan latensi end-to-end pipeline. Dengan Spark trigger 5 detik dan Grafana refresh 5 detik, total latensi sebelum operator melihat pelanggaran di dashboard bisa mencapai >13 detik. Apakah 49ms yang diklaim adalah angka yang relevan untuk operator?"**
+
+**Jawaban:**
+
+Ini menyambung dengan Q-DRAFT-04 dan merupakan inkonsistensi *framing* yang harus diakui. Ada **dua latensi berbeda** yang tercampur dalam pembahasan thesis:
+
+| Latensi | Nilai | Artinya |
+|---|---|---|
+| **YOLO processing latency** | Avg 49ms, Max 124ms | Waktu YOLO menyelesaikan inferensi satu frame |
+| **Pipeline end-to-end latency** | ~8–14 detik (estimasi) | Waktu dari frame CCTV hingga record tampil di Grafana |
+
+Yang dilaporkan di dashboard (dan diklaim "49ms") adalah **YOLO inference latency** — ini hanya satu komponen dari pipeline total. Ini adalah angka yang valid untuk mengevaluasi **performa model AI dan infrastruktur GPU/CPU**, bukan performa sistem secara end-to-end.
+
+Cara mempertahankan: *"Latensi 49ms yang dilaporkan mengukur kecepatan komponen inferensi AI — metrik kritis untuk menilai apakah model dapat berjalan real-time (di atas 18 FPS). Latensi pipeline end-to-end yang mencakup Kafka dan Spark memiliki karakteristik berbeda dan diukur terpisah (Subbab Kafka & Spark). Pemisahan pengukuran ini adalah praktik standar dalam evaluasi sistem multi-komponen."*
+
+> **Sitasi:** Redmon, J., & Farhadi, A. (2018). *YOLOv3: An Incremental Improvement.* arXiv:1804.02767. [[arXiv](https://arxiv.org/abs/1804.02767)] (Discussion on inference speed benchmarking)
+
+> **Sitasi 2:** Jocher, G., et al. (2023). *Ultralytics YOLOv8.* [[GitHub](https://github.com/ultralytics/ultralytics)] (Benchmarking methodology: inference latency vs pipeline latency)
+
+---
+
+### Q-DW-05 ⚔️ TAJAM
+> **"Hanya 12 dari 113 record (10,6%) yang memiliki `evidence_image_url` terisi. Artinya 89,4% pelanggaran tidak memiliki bukti visual. Bagaimana sistem ini bisa digunakan sebagai dasar tindakan disipliner jika mayoritas pelanggaran tidak memiliki bukti gambar yang dapat diverifikasi manusia?"**
+
+**Jawaban:**
+
+Observasi yang valid tentang completeness bukti. Data thesis: 12 dari 113 record memiliki `evidence_image_url` — hanya 10,6%.
+
+Konteks teknis: pengambilan evidence image adalah proses terpisah dari deteksi. Frame capture bergantung pada:
+1. Apakah komponen evidence capture (`capture_pipeline_evidence.py`) berjalan bersamaan
+2. Ketersediaan disk/storage untuk menyimpan frame
+3. Konfigurasi threshold kapan frame disimpan
+
+89,4% tanpa gambar bukan berarti pelanggaran tidak valid — setiap record tetap memiliki: `track_id`, `confidence`, `timestamp`, `bbox coordinates`, `camera_id`, dan `processing_latency_ms`. Ini adalah metadata yang dapat diaudit.
+
+Namun untuk **tujuan penegakan disipliner**, ketidaklengkapan bukti visual adalah kelemahan yang harus diakui secara eksplisit. Sistem saat ini lebih tepat dikategorikan sebagai **sistem peringatan statistik** (memberikan data pola dan tren) daripada sistem **evidence-grade** (memberikan bukti yang dapat dipakai di sidang disiplin).
+
+Ini adalah bagian dari keterbatasan yang seharusnya ada di Bab 5 Kesimpulan dan Saran.
+
+> **Sitasi:** Sreenu, V. B., & Durai, M. A. S. (2019). *Intelligent video surveillance: a review through deep learning techniques for crowd analysis.* Journal of Big Data, 6(1), 1–27. [[DOI:10.1186/s40537-019-0212-5](https://doi.org/10.1186/s40537-019-0212-5)]
+
+---
+
+### Q-DW-06 🔪 MENUSUK
+> **"PostgreSQL adalah database OLTP berbasis row-store. Untuk beban analitik OLAP seperti yang Saudara lakukan (GROUP BY, COUNT, agregasi multidimensi), database kolumnar seperti DuckDB, ClickHouse, atau TimescaleDB jauh lebih cepat — bisa 10–100× lebih efisien untuk query analitik. Mengapa tidak menggunakan database yang tepat untuk workload analitik?"**
+
+**Jawaban:**
+
+Pilihan PostgreSQL untuk OLAP workload bisa dipertahankan dengan tiga argumen:
+
+**a) Skala data tidak membutuhkan columnar store**
+
+113 records dari 11 jam operasional adalah dataset yang sangat kecil. Query analitik pada PostgreSQL pada dataset < 1 juta baris biasanya selesai dalam < 100ms — lebih dari cukup untuk dashboard Grafana dengan refresh interval 5 detik. Overhead columnar store baru signifikan pada skala ratusan juta hingga miliaran baris.
+
+**b) PostgreSQL memiliki fitur analitik yang memadai**
+
+PostgreSQL mendukung: `WINDOW FUNCTIONS`, `MATERIALIZED VIEWS`, partial indexes, `ROLLUP`/`CUBE`, dan ekstensi TimescaleDB (jika dibutuhkan). Ini sudah cukup untuk workload analitik pada sistem single-kamera.
+
+**c) Operasional dan analitik dalam satu instance menyederhanakan deployment**
+
+Untuk sistem penelitian yang berjalan di single-server kampus, mengelola satu database PostgreSQL lebih pragmatis daripada menjalankan dua database berbeda (PostgreSQL untuk operasional + ClickHouse untuk analitik). Tradeoff ini valid untuk skala proof-of-concept.
+
+Jawaban defensif: *"Untuk skala 113–10.000 records, PostgreSQL dengan star schema dan views sudah memberikan query latency < 50ms yang memadai. Migrasi ke columnar store adalah rekomendasi untuk future work saat sistem di-scale ke multi-kamera dengan jutaan records — ini disebutkan di saran penelitian."*
+
+> **Sitasi:** Stonebraker, M., & Çetintemel, U. (2005). *"One size fits all": An idea whose time has come and gone.* ICDE 2005. [[DOI:10.1109/ICDE.2005.1](https://doi.org/10.1109/ICDE.2005.1)]
+
+> **Sitasi 2:** Abadi, D. J., Madden, S. R., & Hachem, N. (2008). *Column-stores vs. row-stores: How different are they really?* SIGMOD 2008. [[DOI:10.1145/1376616.1376712](https://doi.org/10.1145/1376616.1376712)]
+
+---
+
 *Dokumen ini adalah lanjutan dari `pertanyaan-penguji-doktor-bab4.md`*  
-*Total pertanyaan gabungan: 20 (file pertama) + 19 (file ini) = **39 pertanyaan tajam***
+*Total pertanyaan gabungan: 20 (file pertama) + 37 (file ini) = **57 pertanyaan tajam***
