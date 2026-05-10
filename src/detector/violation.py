@@ -86,7 +86,9 @@ class ViolationDetector:
     # Class IDs — must match model output: {0: DRIVER_HELMET, 1: DRIVER_NO_HELMET, 2: MOTORCYCLE}
     HELMET = 0       # DRIVER_HELMET (class_id 0)
     NO_HELMET = 1    # DRIVER_NO_HELMET (class_id 1) — violation trigger
-    MOTORBIKE = 2    # MOTORCYCLE (class_id 2)
+    MOTORCYCLE = 2   # MOTORCYCLE (class_id 2)
+    # Backwards-compatible alias (older code referenced ViolationDetector.MOTORBIKE)
+    MOTORBIKE = MOTORCYCLE
 
     # Mapping class_id → dim_violation_type.type_code
     VIOLATION_TYPE_MAP: dict[int, str] = {
@@ -162,7 +164,7 @@ class ViolationDetector:
         no_helmet_indices = np.where(no_helmet_mask)[0]
 
         # Get indices for MOTORCYCLE
-        motorcycle_mask = class_ids == self.MOTORBIKE
+        motorcycle_mask = class_ids == self.MOTORCYCLE
         motorcycle_indices = np.where(motorcycle_mask)[0]
 
         if len(no_helmet_indices) == 0:

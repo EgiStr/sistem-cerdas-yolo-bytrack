@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     # --- Camera Info ---
     camera_id: str = Field(default="gate_utama_01")
-    camera_name: str = Field(default="Gerbang Utama ITERA")
+    camera_name: str = Field(default="Gerbang Utama Itera")
     camera_location: str = Field(default="Jalan Terusan Ryacudu, Gerbang Utama")
 
     # --- YOLOv8 Model ---

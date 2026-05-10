@@ -27,7 +27,7 @@ class BoundingBox(BaseModel):
 class DetectionEvent(BaseModel):
     """A single detection from YOLOv8 in a frame."""
     class_id: int
-    class_name: str  # 'Helmet', 'NoHelmet', 'Motorbike'
+    class_name: str  # 'DRIVER_HELMET', 'DRIVER_NO_HELMET', 'MOTORCYCLE'
     confidence: float
     bbox: BoundingBox
     track_id: Optional[int] = None
