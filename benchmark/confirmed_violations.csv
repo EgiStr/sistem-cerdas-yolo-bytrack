@@ -1,0 +1,2 @@
+timestamp,frame_number,track_id,confidence,violation_type,camera_id
+2026-05-10T17:14:39.904724+00:00,15258,17,0.8413,no_helmet,gate_utama_01

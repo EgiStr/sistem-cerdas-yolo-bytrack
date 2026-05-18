@@ -1,0 +1,2 @@
+timestamp,frame_number,track_id,last_streak,missing_frames,patience_limit,would_have_confirmed,camera_id
+2026-05-10T17:16:52.103655+00:00,16,17,3,6,5,True,gate_utama_01

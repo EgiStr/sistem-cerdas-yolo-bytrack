@@ -22,6 +22,12 @@ from loguru import logger
 from config.settings import settings
 from src.utils.schemas import BoundingBox, ViolationEvent
 
+# Optional analyzer import — gracefully degrade if not available
+try:
+    from src.evaluation.violation_analyzer import ViolationAnalyzer
+except Exception:  # pragma: no cover
+    ViolationAnalyzer = None  # type: ignore[misc,assignment]
+
 
 def compute_iou(box_a: np.ndarray, box_b: np.ndarray) -> float:
     """
@@ -100,6 +106,7 @@ class ViolationDetector:
         camera_id: str | None = None,
         patience_frames: int | None = None,
         min_confidence: float | None = None,
+        analyzer: "ViolationAnalyzer | None" = None,
     ):
         self.confirm_frames = confirm_frames or settings.violation_confirm_frames
         self.iou_threshold = iou_threshold or settings.association_iou_threshold
@@ -121,6 +128,14 @@ class ViolationDetector:
 
         # Track confidence scores for averaging
         self._confidence_accumulator: dict[int, list[float]] = defaultdict(list)
+
+        # Optional analyzer for logging rejected candidates / streak resets
+        self.analyzer = analyzer
+        if self.analyzer:
+            logger.info(
+                f"ViolationDetector: ViolationAnalyzer attached -> "
+                f"rejects & streaks will be logged"
+            )
 
         logger.info(
             f"ViolationDetector: confirm_frames={self.confirm_frames}, "
@@ -183,18 +198,43 @@ class ViolationDetector:
             # from causing false violations on helmet-wearing riders).
             # ByteTrack still tracks these objects; only violation logic ignores them.
             if nh_confidence < self.min_confidence:
+                if self.analyzer:
+                    self.analyzer.log_rejected(
+                        track_id=int(nh_track_id),
+                        frame_number=frame_number,
+                        confidence=float(nh_confidence),
+                        bbox=(float(nh_box[0]), float(nh_box[1]),
+                              float(nh_box[2]), float(nh_box[3])),
+                        reason="low_confidence",
+                        camera_id=self.camera_id,
+                        class_id=self.NO_HELMET,
+                    )
                 continue
 
             # Skip if this track already generated a violation
             if nh_track_id in self._violated_ids:
+                if self.analyzer:
+                    self.analyzer.log_rejected(
+                        track_id=int(nh_track_id),
+                        frame_number=frame_number,
+                        confidence=float(nh_confidence),
+                        bbox=(float(nh_box[0]), float(nh_box[1]),
+                              float(nh_box[2]), float(nh_box[3])),
+                        reason="already_violated",
+                        camera_id=self.camera_id,
+                        class_id=self.NO_HELMET,
+                    )
                 continue
 
             # Geometric Spatial Association (IoA) for Pillion Riders (Boncengan)
             # Check if this NO_HELMET driver is geometrically associated with any MOTORCYCLE
             is_riding = False
+            best_ioa = 0.0
             for m_idx in motorcycle_indices:
                 m_box = xyxy[m_idx]
                 ioa = compute_ioa(nh_box, m_box)
+                if ioa > best_ioa:
+                    best_ioa = ioa
                 # If IoA crosses configured threshold, consider the person riding.
                 if ioa >= self.iou_threshold:
                     is_riding = True
@@ -205,6 +245,19 @@ class ViolationDetector:
                 # likely a pedestrian or false positive.  Never count towards
                 # a violation regardless of whether motorcycles are visible
                 # in the current frame.
+                if self.analyzer:
+                    self.analyzer.log_rejected(
+                        track_id=int(nh_track_id),
+                        frame_number=frame_number,
+                        confidence=float(nh_confidence),
+                        bbox=(float(nh_box[0]), float(nh_box[1]),
+                              float(nh_box[2]), float(nh_box[3])),
+                        reason="not_on_motorcycle",
+                        camera_id=self.camera_id,
+                        class_id=self.NO_HELMET,
+                    )
+                    # Optional: embed best_ioa in bbox_x2 for analysis
+                    # (hacky but useful for quick threshold tuning)
                 continue
 
             # DRIVER_NO_HELMET confirmed — increment streak and reset missing count
@@ -234,6 +287,9 @@ class ViolationDetector:
                 violations.append(violation)
                 self._violated_ids.add(nh_track_id)
 
+                if self.analyzer:
+                    self.analyzer.log_confirmed(violation)
+
                 logger.info(
                     f"🚨 VIOLATION CONFIRMED: track_id={nh_track_id}, "
                     f"confidence={avg_confidence:.2f}, frame={frame_number}"
@@ -260,14 +316,26 @@ class ViolationDetector:
         for track_id in list(self._no_helmet_streak.keys()):
             if track_id not in current_no_helmet_ids:
                 self._missing_count[track_id] += 1
-                
+
                 if self._missing_count[track_id] > self.patience_frames:
+                    last_streak = self._no_helmet_streak[track_id]
+                    if self.analyzer:
+                        self.analyzer.log_streak_reset(
+                            track_id=track_id,
+                            frame_number=int(all_tracker_ids[0]) if all_tracker_ids is not None and len(all_tracker_ids) > 0 else 0,
+                            last_streak=last_streak,
+                            missing_frames=self._missing_count[track_id],
+                            patience=self.patience_frames,
+                            camera_id=self.camera_id,
+                        )
                     self._no_helmet_streak[track_id] = 0
                     self._missing_count[track_id] = 0
                     self._confidence_accumulator[track_id].clear()
 
     def reset(self):
         """Reset all violation state. Used when switching video sources."""
+        if self.analyzer:
+            self.analyzer.flush()
         self._no_helmet_streak.clear()
         self._missing_count.clear()
         self._violated_ids.clear()

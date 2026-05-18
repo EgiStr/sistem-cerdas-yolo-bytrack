@@ -26,6 +26,7 @@ from src.streaming.producer import ViolationProducer
 from src.pipeline.debug_display import DebugDisplay
 from src.pipeline.evidence import EvidenceCapture
 from src.evaluation.mot_exporter import MOTExporter
+from src.evaluation.violation_analyzer import ViolationAnalyzer
 
 
 class SentinelPipeline:
@@ -49,6 +50,7 @@ class SentinelPipeline:
         debug_mode: str | None = None,
         export_mot: str | None = None,
         save_evidence: bool = True,
+        enable_analyzer: bool = True,
     ):
         self.video_source = video_source or settings.video_source
         self.enable_kafka = enable_kafka
@@ -66,7 +68,16 @@ class SentinelPipeline:
         self.detector = HelmetDetector()
         # Tracker is initialized after opening video to use actual FPS
         self.tracker: ObjectTracker | None = None
-        self.violation_checker = ViolationDetector()
+
+        # ViolationAnalyzer — logs rejected candidates & streak resets for analysis
+        self.violation_analyzer: ViolationAnalyzer | None = None
+        if enable_analyzer:
+            self.violation_analyzer = ViolationAnalyzer(
+                output_dir="benchmark",
+                save_rejected_frames=True,  # Set True to debug with screenshots
+            )
+
+        self.violation_checker = ViolationDetector(analyzer=self.violation_analyzer)
 
         # Debug display (step-by-step pipeline visualization)
         self.debug_display: DebugDisplay | None = None
@@ -524,6 +535,13 @@ class SentinelPipeline:
             if self.producer:
                 self.producer.close()
 
+            # Flush ViolationAnalyzer CSV logs
+            if self.violation_analyzer:
+                self.violation_analyzer.close()
+                logger.info(
+                    f"Violation analysis saved: {self.violation_analyzer.summary}"
+                )
+
             # Save MOT export data
             if self.mot_exporter:
                 self.mot_exporter.save()
@@ -591,6 +609,10 @@ def main():
         "--no-evidence", action="store_true",
         help="Disable evidence screenshot capture on violation events"
     )
+    parser.add_argument(
+        "--no-analyzer", action="store_true",
+        help="Disable ViolationAnalyzer (skip rejected/streak CSV logging)"
+    )
     args = parser.parse_args()
 
     pipeline = SentinelPipeline(
@@ -602,6 +624,7 @@ def main():
         debug_mode=args.debug,
         export_mot=args.export_mot,
         save_evidence=not args.no_evidence,
+        enable_analyzer=not args.no_analyzer,
     )
     pipeline.run()
 

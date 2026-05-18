@@ -1,0 +1,100 @@
+{
+  "rejected_analysis": {
+    "total_rejected": 18121,
+    "per_reason": {
+      "already_violated": {
+        "count": 395,
+        "pct_of_total": 2.18,
+        "confidence": {
+          "mean": 0.8287,
+          "median": 0.854,
+          "min": 0.5108,
+          "max": 0.9498,
+          "p25": 0.7827,
+          "p75": 0.9021
+        },
+        "frames_span": {
+          "first": 578,
+          "last": 93872
+        }
+      },
+      "low_confidence": {
+        "count": 1438,
+        "pct_of_total": 7.94,
+        "confidence": {
+          "mean": 0.3989,
+          "median": 0.4118,
+          "min": 0.2505,
+          "max": 0.4999,
+          "p25": 0.3445,
+          "p75": 0.4598
+        },
+        "frames_span": {
+          "first": 584,
+          "last": 116824
+        }
+      },
+      "not_on_motorcycle": {
+        "count": 16288,
+        "pct_of_total": 89.88,
+        "confidence": {
+          "mean": 0.8147,
+          "median": 0.8507,
+          "min": 0.5,
+          "max": 0.9562,
+          "p25": 0.7693,
+          "p75": 0.8891
+        },
+        "frames_span": {
+          "first": 780,
+          "last": 116842
+        }
+      }
+    },
+    "file": "benchmark\\rejected_violations.csv"
+  },
+  "streak_reset_analysis": {
+    "total_resets": 294323,
+    "would_have_confirmed_near_miss": 23,
+    "last_streak": {
+      "mean": 0.0,
+      "median": 0,
+      "max": 3,
+      "min": 0
+    },
+    "missing_frames_before_reset": {
+      "mean": 6.0,
+      "median": 6,
+      "max": 6,
+      "min": 6
+    },
+    "file": "benchmark\\streak_resets.csv"
+  },
+  "recommendations": [
+    {
+      "category": "violation_min_confidence",
+      "finding": "1438 candidates rejected due to low confidence. Max rejected confidence=0.500, P75=0.460.",
+      "recommendation": "Consider lowering violation_min_confidence if visual review shows many near-misses (0.40-0.45 range) are actual riders without helmets.",
+      "impact": "High \u2014 could reduce FN (missed violations)."
+    },
+    {
+      "category": "association_iou_threshold",
+      "finding": "16288 candidates rejected because IoA < threshold.",
+      "recommendation": "Review rejected/frames. If many are actually riders on motorcycles but IoA was low (motorcycle box too small / far), consider lowering association_iou_threshold or improving motorcycle detection.",
+      "impact": "Medium \u2014 affects rider-motorcycle spatial validation."
+    },
+    {
+      "category": "deduplication",
+      "finding": "395 duplicate rejections (track_id already flagged).",
+      "recommendation": "Normal behavior. If count is unexpectedly high, check whether ByteTrack is reassigning new track IDs to the same rider.",
+      "impact": "Low \u2014 informational only."
+    },
+    {
+      "category": "violation_patience_frames",
+      "finding": "23 streak resets occurred when streak was \u22652 (near-miss confirmations).",
+      "recommendation": "Increasing violation_patience_frames may allow these riders to reach confirmation threshold (N=3). Trade-off: slightly more latency before violation trigger.",
+      "impact": "Medium \u2014 reduces FN at cost of slight detection delay."
+    }
+  ],
+  "generated_at": "2026-05-10T23:53:44.779676"
+}
